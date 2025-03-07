@@ -1,0 +1,39 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+</head>
+<body>
+    <!--logo image-->
+    <div><img src="{{ url_for('static', filename='images/logo.png') }}" alt="Medication Dispenser" width="500" id="logo"></div>
+    
+    <!--title-->
+    <div><h1>Welcome Patient</h1></div>
+    <div><h2>Manage your account</h2></div>
+    <div class="button_container">
+        <div>
+        <!--link to caregiver login-->
+        <a href="{{ url_for('patient_login') }}">
+            <button  id="link_button1">Login</button>
+        </a>
+        </div>
+
+        <h3><span>OR</span></h3>
+
+        <div>
+        <!--link to patient login-->
+        <a href="{{ url_for('patient_register') }}">
+            <button  id="link_button2">Register</button>
+        </a>
+        </div>  
+        <div>
+            <!--link to caregiver/patient screen login-->
+            <a href="{{ url_for('home') }}">
+                <button  id="link_button3">Home</button>
+            </a>
+            </div>  
+    </div>
+</body>
+</html>

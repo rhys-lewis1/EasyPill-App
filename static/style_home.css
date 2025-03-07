@@ -1,0 +1,102 @@
+/* General Styles */
+body {
+    font-family: Arial, sans-serif;
+    margin: 0;
+    display: flex;
+}
+
+h1{
+    font-size: 50px;
+}
+
+h2{
+    font-size: 50px;
+    padding-top: 70px;
+}
+
+/* Sidebar Styles */
+.sidebar {
+    width: 250px;
+    height: 100vh;
+    background-color: #4285F4;
+    color: white;
+    padding-top: 20px;
+    position: fixed;
+    left: 0;
+    top: 0;
+    
+}
+
+.sidebar ul {
+    list-style: none;
+    padding: 0;
+    font-size: 40px;
+    padding-top: 70px;
+}
+
+.sidebar ul li {
+    padding: 15px;
+    text-align: center;
+    border-radius: 30px;
+}
+
+.sidebar ul li a {
+    text-decoration: none;
+    color: white;
+    display: block;
+    transition: 0.3s;
+}
+
+.sidebar ul li a:hover {
+    background-color: #34495e;
+    border-radius: 10px;
+}
+
+#logo{
+    padding-right: 10px;
+    padding-left: 10px;
+    border-radius: 10%;
+    float: right;
+}
+
+/* Main Content Area */
+.main-container {
+    margin-left: 260px; /* Adjusts for sidebar */
+    width: calc(100% - 260px);
+}
+
+/* Top Bar Styles */
+.top-bar {
+    background-color: white;
+    color: black;
+    padding: 15px 0;
+    font-size: 24px;
+    font-weight: bold;
+    position: relative;
+    height: 45%;
+}
+
+/* Divider Line Below Header */
+.top-bar::after {
+    content: "";
+    display: block;
+    width: 100%;
+    height: 3px;
+    background-color: #4285F4;
+    position: absolute;
+    bottom: 0;
+    left: 0;
+}
+
+/* Content Area */
+.main-content {
+    padding: 20px;
+}
+
+#logout_button{
+    width: 100px;
+    height: 100px;
+    position: fixed;
+    bottom: 3%;
+    left: 3.5%;
+}

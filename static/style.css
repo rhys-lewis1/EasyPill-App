@@ -1,0 +1,110 @@
+body {
+    background-color: #4285F4;
+    color: white;
+    font-family: Arial, sans-serif;
+    text-align: center;
+    padding-top: 12%;
+}
+
+#logo{
+    border-radius: 20px;
+
+}
+
+#link_button1 {
+    width: 20%;
+    height: 100%;
+    font-size: 30px;
+    color: white;
+    border: none;
+    cursor: pointer;
+    margin: 5px;
+    background-color: purple;
+    border-radius: 15px;
+}
+#link_button2 {
+    width: 20%;
+    height: 100%;
+    font-size: 30px;
+    color: black;
+    border: none;
+    cursor: pointer;
+    margin: 5px;
+    background-color: white;
+    border-radius: 15px;
+}
+
+#link_button3 {
+    width: 10%;
+    height: 100%;
+    font-size: 15px;
+    color: white;
+    border: none;
+    cursor: pointer;
+    margin: 5px;
+    background-color: #00B2A9;
+    ;
+    border-radius: 5px;
+}
+
+#link_button1:hover {
+    background-color: darkblue; /* Change button color on hover */
+    transform: scale(1.05); /* Slightly enlarge the button */
+}
+#link_button2:hover, #link_button3:hover {
+    background-color: lightgrey; /* Change button color on hover */
+    transform: scale(1.05); /* Slightly enlarge the button */
+}
+
+h3 {
+    width: 25%; /* Set the width of the line (you can adjust this as needed) */
+    text-align: center; /* Center-align the text inside the h3 */
+    border-bottom: 1px solid white; /* Horizontal line */
+    line-height: 0.1em; /* Control spacing between the line and the text */
+    margin: 20px auto; /* Center the h3 element horizontally with margin auto */
+}
+
+h3 span {
+    padding: 0 10px; /* Add space around the text */
+    background-color: #4285F4; /* Hide the line behind the text */
+}
+
+form {
+    display: flex;
+    flex-direction: column;
+    width: 300px;
+    margin: auto;
+    font-size: 20px;
+}
+
+input {
+    margin: 5px 0;
+    padding: 8px;
+    border: 1px solid #ccc;
+    border-radius: 5px;
+}
+
+button {
+    background-color: #6633C6;
+    ;
+    color: white;
+    padding: 10px;
+    border: none;
+    border-radius: 5px;
+    cursor: pointer;
+    font-size: 30px;
+}
+
+button:hover {
+    background-color: darkblue;
+}
+
+h2{
+    font-size: 40px;
+    margin: 5px;
+}
+
+h1{
+    font-size: 40px;
+    margin: 5px;
+}

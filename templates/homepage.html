@@ -1,0 +1,42 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Homepage</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='style_home.css') }}">
+</head>
+<body>
+    
+    <!-- Navigation Panel -->
+    
+    <nav class="sidebar">
+        <img src="{{ url_for('static', filename='images/logo.png') }}" alt="Medication Dispenser" width="230" id="logo">
+        
+        <ul>
+            <li><a href="{{ url_for('homepage') }}">Overview</a></li>
+            <li><a href="{{ url_for('schedule') }}">Schedule</a></li>
+            <li><a href="{{ url_for('alerts') }}">Alerts</a></li>
+            <li><a href="{{ url_for('settings') }}">Settings</a></li>
+        </ul>
+        <div>
+            <!--link to logout-->
+            <a href="{{ url_for('home') }}">
+                <img src="static/images/logout.png" id="logout_button">
+            </a>
+        </div>
+    </nav>
+
+        <!-- Main Content -->
+    <div class="main-container">
+        <!-- Top Bar -->
+        <header class="top-bar">
+            <h1>Overview</h1>
+        </header>
+
+        <div class="main-content">
+            
+        </div>
+    </div>
+</body>
+</html>
