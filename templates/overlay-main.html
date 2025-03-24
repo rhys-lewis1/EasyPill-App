@@ -1,0 +1,41 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <link rel="stylesheet" type="text/css" href="{{ url_for('static', filename='css/style-main.css') }}">
+    <title>EasyPill - Device Management</title>
+</head>
+<body>
+
+    <div class="container">
+
+        <div class="sidebar">
+            <div><img src="{{ url_for('static', filename='imgs/logo.png') }}" alt="EasyPill." class="logo"></div>
+            <nav>
+                <ul>
+                    <li><a href="{{ url_for('overview') }}"><img src="{{ url_for('static', filename='svg/view-grid.svg') }}">Overview</a></li>
+                    <li><a href="{{ url_for('schedule') }}"><img src="{{ url_for('static', filename='svg/calendar.svg') }}">Schedule</a></li>
+                    <li><a href="{{ url_for('alerts') }}"><img src="{{ url_for('static', filename='svg/bell.svg') }}">Alerts</a></li>
+                    <li><a href="{{ url_for('settings') }}"><img src="{{ url_for('static', filename='svg/settings.svg') }}">Settings</a></li>
+                </ul>
+            </nav>
+            <div class="logout"><a href="{{ url_for('logout') }}"><img src="{{ url_for('static', filename='svg/log-out.svg') }}">Logout</a></div>
+        </div>
+
+        <div class="main-content">
+
+            <div class="top-bar">
+                <h1>Overview</h1>
+                <div class="profile-icon"></div>
+            </div>
+
+            {% block content %}
+            {% endblock content %}
+
+        </div>
+
+    </div>
+
+</body>
+</html>

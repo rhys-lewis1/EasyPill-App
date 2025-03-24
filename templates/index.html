@@ -1,0 +1,21 @@
+{% extends "overlay-auth.html" %}
+
+{% block content %}
+     
+    <h2>Welcome to EasyPill</h2>
+    <h3>Manage your device</h3>
+
+    <a href="{{ url_for('login') }}">
+        <button class="white">Login</button>
+    </a>
+
+    <div class="separator">
+        <span>or</span>
+    </div>
+
+    <a href="{{ url_for('register') }}">
+        <button class="purple">Register</button>
+    </a>
+
+
+{% endblock %}

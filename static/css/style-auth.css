@@ -1,0 +1,118 @@
+* {
+    font-family: Arial, sans-serif;
+}
+
+body {
+    overscroll-behavior: none;
+    background-color: #4285F4;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    height: 100vh;
+    margin: 0px;
+}
+
+a:hover {
+    filter: brightness(90%);
+}
+
+.separator {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    margin: 20px 0;
+    width: 100%;
+}
+
+.separator span {
+    padding: 0 10px;
+    font-size: 16px;
+    color: white;
+    font-weight: bold;
+}
+
+.separator::before, .separator::after {
+    content: "";
+    flex: 1;
+    height: 1px;
+    background-color: white;
+    margin: 0 10px;
+}
+
+.entry-container {
+    padding: 40px;
+    border-radius: 10px;
+    margin-bottom: 100px;
+    width: 350px;
+    color: white;
+    text-align: center;
+}
+
+.logo {
+    margin-bottom: 20px;
+}
+
+.logo img{
+    width: 300px;
+}
+
+.entry-form h2 {
+    margin-bottom: 10px;
+    font-size: 22px;
+}
+
+.entry-form label {
+    display: block;
+    text-align: left;
+    font-size: 14px;
+    font-weight: bold;
+    margin: 20px 0 0px;
+}
+
+.entry-form input {
+    box-sizing: border-box;
+    width: 100%;
+    padding: 10px;
+    margin-top: 10px;
+    font-size: 14px;
+    border: 1px solid #ccc;
+    border-radius: 5px;
+}
+
+.forgot-password {
+    text-align: right;
+    margin: 15px 0px;
+}
+
+.forgot-password a {
+    text-decoration: none;
+    font-size: 14px;
+    color: #ffffff;
+}
+
+button {
+    width: 100%;
+    padding: 12px;
+    font-size: 16px;
+    border: none;
+    border-radius: 5px;
+    cursor: pointer;
+}
+
+button.purple {
+    background-color: #6c4ab6;
+    color: #ffffff;
+}
+
+button.purple:hover {
+    background-color: #5739a0;
+}
+
+button.white {
+    background-color: #ffffff;
+    color: #000000;
+}
+
+button.white:hover {
+    background-color: #e1e1e1;
+}
