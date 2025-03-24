@@ -16,6 +16,7 @@ class User(db.Model):
     def __repr__(self):
         return f"<User {self.id} ({self.email})>"
 
+
 class Medication(db.Model):
     id = db.Column(db.Integer, primary_key=True)
     name = db.Column(db.String(100), unique=True, nullable=False)
@@ -26,6 +27,7 @@ class Medication(db.Model):
     def __repr__(self):
         return f"<Medication {self.name}>"
     
+
 class MedicationSchedule(db.Model):
     id = db.Column(db.Integer, primary_key=True)
     user_id = db.Column(db.Integer, db.ForeignKey('user.id'), nullable=False)
@@ -38,6 +40,7 @@ class MedicationSchedule(db.Model):
     def __repr__(self):
         return f"<Schedule {self.medication.name} at {self.time_to_dispense}>"
     
+
 class Device(db.Model):
     id = db.Column(db.Integer, primary_key=True)
     user_id = db.Column(db.Integer, db.ForeignKey('user.id'), unique=True, nullable=False)
@@ -46,6 +49,7 @@ class Device(db.Model):
 
     def __repr__(self):
         return f"<Device {self.id}>"
+    
     
 class Alert(db.Model):
     id = db.Column(db.Integer, primary_key=True)
