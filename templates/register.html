@@ -1,0 +1,22 @@
+{% extends "overlay-auth.html" %}
+
+{% block content %}
+
+    <form class="entry-form" action="/register" method="POST">
+        <h2>Register</h2>
+
+        <label for="email">Email Address</label>
+        <input type="text" id="email" name="email"  placeholder="Type your email address" required>
+    
+        <label for="password">Password</label>
+        <input type="password" id="password" name="password" placeholder="Type your password" required>
+
+        <label for="confirm_password">Password</label>
+        <input type="confirm_password" id="confirm_password" name="confirm_password" placeholder="Type your password again" required>
+        
+        <div class="forgot-password"></div>
+
+        <button type="submit" class="purple">Register</button>
+    </form>
+
+{% endblock %}
