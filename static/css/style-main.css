@@ -91,3 +91,33 @@ a:hover {
     color: black;
     font-size: 24px;
 }
+
+.info-box{
+    border-radius: 25px;
+    background: white;
+    margin: 15px;
+    padding: 20px;
+    width: 200px;
+    height: 150px;
+}
+
+.info-box h1{
+    color: black;
+    font-size: 16px;
+}
+
+.dot-neg {
+    height: 80px;
+    width: 80px;
+    background-color: red;
+    border-radius: 50%;
+    display: inline-block;
+}
+
+.dot-pos {
+    height: 80px;
+    width: 80px;
+    background-color: green;
+    border-radius: 50%;
+    display: inline-block;
+}

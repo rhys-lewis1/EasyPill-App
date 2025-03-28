@@ -1,5 +1,17 @@
 {% extends "overlay-main.html" %}
 
 {% block content %}
-    
+<div class="main-content">
+    <div class="info-box">
+        <h1>Status</h1>
+        <button id="status" type="submit" class="dot-neg" onclick="myFunction()"></button>
+    </div>
+</div>
+<script>
+    function myFunction() {
+       var element = document.getElementById("status");
+       element.classList.toggle("dot-pos");
+    }
+</script>
+
 {% endblock %}
