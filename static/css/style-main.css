@@ -92,6 +92,13 @@ a:hover {
     font-size: 24px;
 }
 
+.overview{
+    flex: 1;
+    display: flex;
+    flex-direction: row;
+    padding: 0px; 
+}
+
 .info-box{
     border-radius: 25px;
     background: white;
@@ -120,4 +127,33 @@ a:hover {
     background-color: green;
     border-radius: 50%;
     display: inline-block;
+}
+
+.medicine-box{
+    border-radius: 25px;
+    background: white;
+    margin: 15px;
+    padding: 20px;
+    width: 400px;
+    height: 150px;
+    position: right;
+}
+
+.medicine-box h1{
+    color: black;
+    font-size: 16px;
+}
+
+.reminder{
+    border-radius: 15px;
+    background-color: grey;
+    margin: 15px;
+    width: 360px;
+    height: 40px;
+}
+
+.reminder p1{
+    color: aliceblue;
+    text-align: left;
+    font-size: large;
 }
