@@ -10,7 +10,7 @@ class User(db.Model):
     email = db.Column(db.String(120), unique=True, nullable=False)
     password_hash = db.Column(db.String(255), nullable=False)  
 
-    medication_schedule = db.relationship('MedicationSchedule', backref='user', lazy=True)
+    medicationschedule = db.relationship('MedicationSchedule', backref='user', lazy=True)
     device = db.relationship('Device', backref='user', uselist=False)
 
     def __repr__(self):
@@ -22,23 +22,39 @@ class Medication(db.Model):
     name = db.Column(db.String(100), unique=True, nullable=False)
     description = db.Column(db.Text, nullable=True)
 
-    medication_schedule = db.relationship('MedicationSchedule', backref='medication', lazy=True)
+    medicationschedule = db.relationship('MedicationSchedule', backref='medication', lazy=True)
 
     def __repr__(self):
-        return f"<Medication {self.name}>"
+        return f"<Medication: {self.name} \n {self.description}>"
     
 
 class MedicationSchedule(db.Model):
+    __tablename__ = 'medicationschedule'
+
     id = db.Column(db.Integer, primary_key=True)
     user_id = db.Column(db.Integer, db.ForeignKey('user.id'), nullable=False)
     medication_id = db.Column(db.Integer, db.ForeignKey('medication.id'), nullable=False)
-    time_to_dispense = db.Column(db.Time, nullable=False)
-    repeat_type = db.Column(db.Enum('once', 'daily', 'weekly', name="repeat_types"), nullable=False)
+    repeat_type = db.Column(db.Enum('daily', 'specific_days', 'x_days', name="repeat_types"), nullable=False)
+    x_interval = db.Column(db.Integer, nullable=True)
+    specific_days = db.Column(db.String(50), nullable=True)
 
-    alert = db.relationship('Alert', backref='medication_schedule', lazy=True)
+    doses = db.relationship('Dose', backref='medicationschedule', lazy=True)
 
     def __repr__(self):
-        return f"<Schedule {self.medication.name} at {self.time_to_dispense}>"
+        return f"<Schedule {self.medication.name} at {self.repeat_type}>"
+    
+
+class Dose(db.Model):
+    id = db.Column(db.Integer, primary_key=True)
+    schedule_id = db.Column(db.Integer, db.ForeignKey('medicationschedule.id'), nullable=False)
+    time = db.Column(db.Time, nullable=False)
+    amount = db.Column(db.Integer, nullable=False)
+
+    alerts = db.relationship('Alert', backref='dose', lazy=True)
+
+    def __repr__(self):
+        return f"<Schedule {self.medication.name} at {self.time}>"
+
     
 
 class Device(db.Model):
@@ -54,7 +70,7 @@ class Device(db.Model):
 class Alert(db.Model):
     id = db.Column(db.Integer, primary_key=True)
     device_id = db.Column(db.Integer, db.ForeignKey('device.id'), nullable=False)
-    schedule_id = db.Column(db.Integer, db.ForeignKey('schedule.id'), nullable=True)  # Optional 
+    dose_id = db.Column(db.Integer, db.ForeignKey('dose.id'), nullable=True)  # Optional 
     severity = db.Column(db.Enum('high', 'medium', 'low', 'none', name="severities"), nullable=False)
     message = db.Column(db.Text, nullable=False)
     time = db.Column(db.DateTime, default=datetime.utcnow, nullable=False)

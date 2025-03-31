@@ -16,6 +16,7 @@
                 <ul>
                     <li><a href="{{ url_for('overview') }}"><img src="{{ url_for('static', filename='svg/view-grid.svg') }}">Overview</a></li>
                     <li><a href="{{ url_for('schedule') }}"><img src="{{ url_for('static', filename='svg/calendar.svg') }}">Schedule</a></li>
+                    <li><a href="{{ url_for('medication') }}"><img src="{{ url_for('static', filename='svg/book.svg') }}">Medication</a></li>
                     <li><a href="{{ url_for('alerts') }}"><img src="{{ url_for('static', filename='svg/bell.svg') }}">Alerts</a></li>
                     <li><a href="{{ url_for('settings') }}"><img src="{{ url_for('static', filename='svg/settings.svg') }}">Settings</a></li>
                 </ul>
@@ -23,16 +24,20 @@
             <div class="logout"><a href="{{ url_for('logout') }}"><img src="{{ url_for('static', filename='svg/log-out.svg') }}">Logout</a></div>
         </div>
 
+        <!-- Main Content -->
         <div class="main-content">
 
             <div class="top-bar">
-                <h1>Overview</h1>
-                <div class="profile-icon"></div>
+            <h1>{% block title %}Dashboard{% endblock %}</h1>
             </div>
-
-            {% block content %}
-            {% endblock content %}
-
+    
+            <!-- Scrollable Page Content -->
+            <div class="page-content">
+                {% block content %}
+                {% endblock %}
+            </div>
+    
+        </div>
         </div>
 
     </div>

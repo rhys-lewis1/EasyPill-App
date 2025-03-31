@@ -1,0 +1,35 @@
+{% extends "overlay-main.html" %}
+
+{% block title %}Medication{% endblock %}
+
+{% block content %}
+<div class="medication-container">
+    <h2>Current Medication</h2>
+
+    <div class="medication-list">
+        {% for schedule in schedules %}
+            <div class="medication-card">
+                <h2>{{ schedule.medication.name }}</h2>
+                <p>
+                    {% for dose in schedule.doses %}
+                        {{ dose.time.strftime('%H:%M ') }}
+                    {% endfor %}
+                </p>
+                <div>
+                    {% if schedule.repeat_type == 'daily' %}
+                        Every Day
+                    {% elif schedule.repeat_type == 'x_days' %}
+                        Every {{ schedule.x_interval }} Day(s)
+                    {% elif schedule.repeat_type == 'specific_days' %}
+                        {{ schedule.specific_days.replace(",", ", ") }}
+                    {% endif %}
+                </div>
+            </div>
+        {% endfor %}
+    </div>
+
+    <a href="{{ url_for('medication_add') }}">
+        <button class="purple">Add Medication</button>
+    </a>
+</div>
+{% endblock %}
