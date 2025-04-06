@@ -16,6 +16,11 @@
         </div>
     
         <button type="submit" class="purple">Login</button>
+
+        {% if error %}
+            <p>{{ error }}</p>
+        {% endif %}
+
     </form>
 
 {% endblock %}

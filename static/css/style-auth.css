@@ -8,7 +8,7 @@ body {
     display: flex;
     align-items: center;
     justify-content: center;
-    height: 100vh;
+    min-height: 100vh;
     margin: 0px;
 }
 
@@ -43,7 +43,8 @@ a:hover {
     padding: 40px;
     border-radius: 10px;
     margin-bottom: 100px;
-    width: 350px;
+    width: 100%;
+    max-width: 400px;
     color: white;
     text-align: center;
 }
@@ -53,7 +54,8 @@ a:hover {
 }
 
 .logo img{
-    width: 300px;
+    width: 100%;
+    max-width: 300px;
 }
 
 .entry-form h2 {
@@ -115,4 +117,8 @@ button.white {
 
 button.white:hover {
     background-color: #e1e1e1;
+}
+
+.error {
+    color: #e91313;
 }

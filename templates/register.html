@@ -11,12 +11,17 @@
         <label for="password">Password</label>
         <input type="password" id="password" name="password" placeholder="Type your password" required>
 
-        <label for="confirm_password">Password</label>
-        <input type="confirm_password" id="confirm_password" name="confirm_password" placeholder="Type your password again" required>
+        <label for="confirm_password">Confirm Password</label>
+        <input type="password" id="confirm_password" name="confirm_password" placeholder="Type your password again" required>
         
         <div class="forgot-password"></div>
 
         <button type="submit" class="purple">Register</button>
+
+        {% if error %}
+            <p class="error">{{ error }}</p>
+        {% endif %}
+
     </form>
 
 {% endblock %}
