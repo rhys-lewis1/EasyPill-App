@@ -148,12 +148,13 @@ a:hover {
     border-radius: 15px;
     background-color: grey;
     margin: 15px;
-    width: 360px;
-    height: 40px;
+    width: stretch;
+    height: stretch;
+    display: grid;
+    place-items: center;
 }
 
 .reminder p1{
     color: aliceblue;
-    text-align: left;
     font-size: large;
 }

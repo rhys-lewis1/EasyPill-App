@@ -5,16 +5,16 @@
     <div class="overview">
         <div class="info-box">
             <h1>Status</h1>
-            <button id="status" type="submit" class="dot-neg" onclick="myFunction()"></button>
+            <button id="status" type="submit" class="dot-neg" onclick="flipStyle()"></button>
         </div>
 
         <div class="medicine-box">
             <h1>Upcoming medicine</h1>
-            <div class="reminder">
-                <p>Test</p>
+            <div class="reminder" id="rem1">
+                <p>Today|16:00|Parkinson Medication</p>
             </div>
-            <div class="reminder">
-                <p>Test</p>
+            <div class="reminder" id="rem2">
+                <p>Tommorow|16:00|Parkinson Medication</p>
             </div>
         </div>
     </div>
@@ -22,9 +22,20 @@
 
 
 <script>
-    function myFunction() {
+    function flipStyle() {
        var element = document.getElementById("status");
        element.classList.toggle("dot-pos");
+    }
+
+    function hideElement(){
+        rem1 = document.getElementById('rem1');
+        rem2 = document.getElementById('rem2');
+
+        time_tuple1 = (2025, 3, 30, 16, 0, 0)
+        time_tuple2 = (2025, 4, 1, 16, 0, 0)
+        list=[(struct_time(time_tuple1),"Parkinson Medication"),(struct_time(time_tuple2),"Parkinson Medication")]
+        document.getElementById("rem1").innerHTML(struct_time(time_tuple1),"|Parkinson Medication")
+
     }
 </script>
 
