@@ -349,6 +349,48 @@ button.purple:hover {
 }
 
 .reminder p1{
-    color: aliceblue;
+    color: black;
     font-size: large;
+}
+
+.alerts-container {
+    padding: 2rem;
+    display: flex;
+    flex-direction: column;
+    gap: 1rem;
+}
+
+.alert-card {
+    border-left: 6px solid;
+    padding: 1rem;
+    border-radius: 10px;
+    background-color: #f9f9f9;
+    box-shadow: 0 2px 6px rgba(0,0,0,0.1);
+}
+
+.alert-card.high {
+    border-color: #e53935;
+    background-color: #ffebee;
+}
+
+.alert-card.medium {
+    border-color: #fbc02d;
+    background-color: #fff8e1;
+}
+
+.alert-card.low {
+    border-color: #43a047;
+    background-color: #e8f5e9;
+}
+
+.alert-message {
+    color: black;
+    font-size: 1.1rem;
+    font-weight: bold;
+}
+
+.alert-time {
+    font-size: 0.9rem;
+    color: #555;
+    margin-top: 0.3rem;
 }

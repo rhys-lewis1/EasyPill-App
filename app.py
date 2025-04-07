@@ -124,6 +124,17 @@ def overview():
 def schedule():
     return render_template('schedule.html')
 
+@app.route('/alerts')
+@login_required
+def alerts():
+        # Example list (replace with DB query later)
+    alerts = [
+        {'severity': 'high', 'message': 'Patient straight up dead smh :(', 'timestamp': '2025-04-01 16:00'},
+        {'severity': 'medium', 'message': 'Patients got lit no drip', 'timestamp': '2025-04-01 12:30'},
+        {'severity': 'low', 'message': 'Patient snorted the paracetamol - flippin legend', 'timestamp': '2025-04-01 08:00'}
+    ]
+    return render_template('alerts.html', alerts=alerts)
+
 @app.route('/medication')
 @login_required
 def medication():
@@ -177,11 +188,6 @@ def medication_add():
         return redirect(url_for('medication'))
 
     return render_template('medication-form.html')
-
-@app.route('/alerts')
-@login_required
-def alerts():
-    return render_template('overview.html')
 
 @app.route('/settings')
 @login_required
