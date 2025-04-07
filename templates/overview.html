@@ -9,15 +9,25 @@
             <h1>Status</h1>
             <button id="status" type="submit" class="dot-neg" onclick="flipStyle()"></button>
         </div>
-
         <div class="medicine-box">
-            <h1>Upcoming medicine</h1>
-            <div class="reminder" id="rem1">
-                <p>Today|16:00|Parkinson Medication</p>
-            </div>
-            <div class="reminder" id="rem2">
-                <p>Tommorow|16:00|Parkinson Medication</p>
-            </div>
+            <h1>Schedule</h1>
+                {% for schedule in schedules %}
+                <div class="reminder">
+                    <p>
+                        {{ schedule.medication.name }}
+                        {% for dose in schedule.doses %}
+                            {{ dose.time.strftime('%H:%M ') }}
+                        {% endfor %}
+                        {% if schedule.repeat_type == 'daily' %}
+                            Every Day
+                        {% elif schedule.repeat_type == 'x_days' %}
+                            Every {{ schedule.x_interval }} Day(s)
+                        {% elif schedule.repeat_type == 'specific_days' %}
+                            {{ schedule.specific_days.replace(",", ", ") }}
+                        {% endif %}
+                    </p>
+                </div>
+                {% endfor %}
         </div>
     </div>
 </div>

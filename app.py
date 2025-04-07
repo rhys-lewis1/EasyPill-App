@@ -117,7 +117,10 @@ def login():
 @app.route('/overview')
 @login_required
 def overview():
-    return render_template('overview.html')
+    user_id = session.get('user_id')
+    schedules = MedicationSchedule.query.filter_by(user_id=user_id).all()
+    schedules2=schedules[:2]
+    return render_template('overview.html', schedules=schedules2)
 
 @app.route('/schedule')
 @login_required
