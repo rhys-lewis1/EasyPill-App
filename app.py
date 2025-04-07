@@ -181,11 +181,6 @@ def medication_add():
 
     return render_template('medication-form.html')
 
-@app.route('/alerts')
-@login_required
-def alerts():
-    return render_template('overview.html')
-
 @app.route('/settings')
 @login_required
 def settings():

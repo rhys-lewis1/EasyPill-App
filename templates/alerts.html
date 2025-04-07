@@ -1,0 +1,18 @@
+{% extends "overlay-main.html" %}
+
+{% block title %}Alerts{% endblock %}
+
+{% block content %}
+
+<div class="alerts-container">
+    {% for alert in alerts %}
+    <div class="alert-card {{ alert.severity }}">
+        <div class="alert-message">{{ alert.message }}</div>
+        <div class="alert-time">{{ alert.timestamp }}</div>
+    </div>
+    {% endfor %}
+</div>
+
+  
+
+{% endblock %}
