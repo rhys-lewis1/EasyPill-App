@@ -36,6 +36,7 @@ class MedicationSchedule(db.Model):
     medication_id = db.Column(db.Integer, db.ForeignKey('medication.id'), nullable=False)
     repeat_type = db.Column(db.Enum('daily', 'specific_days', 'x_days', name="repeat_types"), nullable=False)
     x_interval = db.Column(db.Integer, nullable=True)
+    x_interval_datetime = db.Column(db.DateTime, nullable=True, default=datetime.utcnow)
     specific_days = db.Column(db.String(50), nullable=True)
 
     doses = db.relationship('Dose', backref='medicationschedule', lazy=True)
@@ -60,6 +61,7 @@ class Dose(db.Model):
 class Device(db.Model):
     id = db.Column(db.Integer, primary_key=True)
     user_id = db.Column(db.Integer, db.ForeignKey('user.id'), unique=True, nullable=False)
+    status = db.Column(db.Enum('daily', 'specific_days', 'x_days', name="repeat_types"), nullable=False)
 
     alert = db.relationship('Alert', backref='device', lazy=True)
 

@@ -4,43 +4,41 @@
 
 {% block content %}
 
-<div class="schedule-grid">
-    <div class="day-column">
-      <div class="day-header">Mon</div>
-      <div class="dose-bubble">Paracetamol<br>08:00</div>
-      <div class="dose-bubble">Vitamin D<br>13:00</div>
+<div class="schedule-container">
+
+    <!-- Navigation -->
+    <div class="schedule-nav">
+        {% if week_num > 0 %}
+            <a href="{{ url_for('schedule', week_num=week_num - 1) }}">← Previous</a>
+        {% endif %}
+        <span class="current-week">
+            {{ week_dates[0].strftime('%d %b') }} - {{ week_dates[6].strftime('%d %b %Y') }}
+        </span>
+        <a href="{{ url_for('schedule', week_num=week_num + 1) }}">Next →</a>
     </div>
-  
-    <div class="day-column">
-      <div class="day-header">Tue</div>
-      <div class="dose-bubble">Ibuprofen<br>09:00</div>
+
+    <!-- Schedule Grid -->
+    <div class="schedule-grid">
+        {% for i in range(7) %}
+            <div class="day-column">
+                <div class="day-header">
+                    <strong>{{ week_dates[i].strftime('%A') }}</strong><br>
+                    <span>{{ week_dates[i].strftime('%d %b') }}</span>
+                </div>
+                <div class="dose-list">
+                    {% for schedule, dose in days[i] %}
+                        <div class="dose-bubble">
+                            <div><strong>{{ schedule.medication.name }}</strong></div>
+                            <div>{{ dose.time.strftime('%H:%M') }} - {{ dose.amount }}</div>
+                        </div>
+                    {% else %}
+                        <div class="no-dose">No doses</div>
+                    {% endfor %}
+                </div>
+            </div>
+        {% endfor %}
     </div>
-  
-    <div class="day-column">
-      <div class="day-header">Wed</div>
-      <div class="dose-bubble">Paracetamol<br>08:00</div>
-      <div class="dose-bubble">Omega 3<br>12:00</div>
-    </div>
-  
-    <div class="day-column">
-      <div class="day-header">Thu</div>
-    </div>
-  
-    <div class="day-column">
-      <div class="day-header">Fri</div>
-      <div class="dose-bubble">Vitamin C<br>10:00</div>
-    </div>
-  
-    <div class="day-column">
-      <div class="day-header">Sat</div>
-    </div>
-  
-    <div class="day-column">
-      <div class="day-header">Sun</div>
-      <div class="dose-bubble">Paracetamol<br>08:00</div>
-      <div class="dose-bubble">Magnesium<br>20:00</div>
-    </div>
-  </div>
-  
+
+</div>
 
 {% endblock %}

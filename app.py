@@ -1,5 +1,6 @@
 from flask import Flask, render_template, request, redirect, session, url_for
 from flask_sqlalchemy import SQLAlchemy
+from datetime import date, timedelta
 from functools import wraps
 from werkzeug.security import generate_password_hash, check_password_hash
 from models import db, User, Medication, MedicationSchedule, Dose
@@ -120,9 +121,54 @@ def overview():
     return render_template('overview.html')
 
 @app.route('/schedule')
+@app.route('/schedule/<int:week_num>')
 @login_required
-def schedule():
-    return render_template('schedule.html')
+def schedule(week_num=0):
+    user_id = session.get('user_id')
+    schedules = MedicationSchedule.query.filter_by(user_id=user_id).all()
+
+    # Get start of selected week (Monday)
+    today = date.today()
+    start_of_week = today - timedelta(days=today.weekday()) + timedelta(weeks=week_num)
+    week_dates = [start_of_week + timedelta(days=i) for i in range(7)]
+
+    days = [[] for _ in range(7)]
+
+    for schedule in schedules:
+        for dose in schedule.doses:
+
+            for i, check_date in enumerate(week_dates):
+                weekday = check_date.weekday()
+
+                # Daily: every day
+                if schedule.repeat_type == "daily":
+                    days[weekday].append((schedule, dose))
+
+                # Specific days
+                elif schedule.repeat_type == "specific_days":
+                    if schedule.specific_days:
+                        selected_days = schedule.specific_days.split(",")
+                        day_map = {'mon': 0, 'tue': 1, 'wed': 2, 'thu': 3, 'fri': 4, 'sat': 5, 'sun': 6}
+                        for d in selected_days:
+                            if day_map.get(d.strip().lower()) == weekday:
+                                days[weekday].append((schedule, dose))
+
+                # X Days from start date
+                elif schedule.repeat_type == "x_days" and schedule.x_interval_datetime and schedule.x_interval:
+                    start_date = schedule.x_interval_datetime.date()
+                    delta = (check_date - start_date).days
+                    if delta >= 0 and delta % schedule.x_interval == 0:
+                        days[weekday].append((schedule, dose))
+                        
+    for day in days:
+        day.sort(key=lambda entry: entry[1].time)
+
+    return render_template(
+        'schedule.html',
+        days=days,
+        week_num=week_num,
+        week_dates=week_dates
+    )
 
 @app.route('/medication')
 @login_required
