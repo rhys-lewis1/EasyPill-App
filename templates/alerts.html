@@ -3,16 +3,22 @@
 {% block title %}Alerts{% endblock %}
 
 {% block content %}
-
-<div class="alerts-container">
-    {% for alert in alerts %}
-    <div class="alert-card {{ alert.severity }}">
-        <div class="alert-message">{{ alert.message }}</div>
-        <div class="alert-time">{{ alert.timestamp }}</div>
+<div class="main-content">
+    
+    {% if alerts %}
+    <div class="alerts-container">
+        {% for alert in alerts %}
+            <div class="alert-box {{ alert.severity }}">
+                <p><strong>{{ alert.severity | capitalize }} Alert</strong></p>
+                <p>{{ alert.message }}</p>
+                <small>{{ alert.time.strftime('%Y-%m-%d %H:%M') }} | Status: {{ alert.status }}</small>
+            </div>    
+        {% endfor %}
     </div>
-    {% endfor %}
-</div>
+    {% else %}
+        <p id="no_alerts">No alerts found.</p>
+    {% endif %}
 
-  
+</div>
 
 {% endblock %}
