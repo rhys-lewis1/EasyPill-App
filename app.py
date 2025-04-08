@@ -1,9 +1,10 @@
 from flask import Flask, render_template, request, redirect, session, url_for
 from flask_sqlalchemy import SQLAlchemy
-from datetime import date, timedelta
+from datetime import date, timedelta, datetime
 from functools import wraps
 from werkzeug.security import generate_password_hash, check_password_hash
-from models import db, User, Medication, MedicationSchedule, Dose
+from models import db, User, Medication, MedicationSchedule, Dose, Alert
+
 
 app = Flask(__name__)
 app.config['SECRET_KEY'] = 'wasd'
@@ -173,15 +174,12 @@ def schedule(week_num=0):
         week_dates=week_dates
     )
 
+
 @app.route('/alerts')
 @login_required
 def alerts():
         # Example list (replace with DB query later)
-    alerts = [
-        {'severity': 'high', 'message': 'Patient straight up dead smh :(', 'timestamp': '2025-04-01 16:00'},
-        {'severity': 'medium', 'message': 'Patients got lit no drip', 'timestamp': '2025-04-01 12:30'},
-        {'severity': 'low', 'message': 'Patient snorted the paracetamol - flippin legend', 'timestamp': '2025-04-01 08:00'}
-    ]
+    alerts =  alerts = Alert.query.order_by(Alert.time.desc()).all()  
     return render_template('alerts.html', alerts=alerts)
 
 
@@ -250,4 +248,4 @@ def logout():
     return redirect(url_for('index'))
 
 if __name__ == '__main__':
-    app.run(debug=True)
+    app.run(debug=True, port="5001")
