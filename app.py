@@ -240,7 +240,7 @@ def medication_add():
 @app.route('/settings')
 @login_required
 def settings():
-    return render_template('overview.html')
+    return render_template('settings.html')
 
 @app.route('/logout')
 def logout():
