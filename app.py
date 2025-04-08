@@ -118,7 +118,10 @@ def login():
 @app.route('/overview')
 @login_required
 def overview():
-    return render_template('overview.html')
+    user_id = session.get('user_id')
+    schedules = MedicationSchedule.query.filter_by(user_id=user_id).all()
+    schedules2=schedules[:2]
+    return render_template('overview.html', schedules=schedules2)
 
 @app.route('/schedule')
 @app.route('/schedule/<int:week_num>')
@@ -169,6 +172,18 @@ def schedule(week_num=0):
         week_num=week_num,
         week_dates=week_dates
     )
+
+@app.route('/alerts')
+@login_required
+def alerts():
+        # Example list (replace with DB query later)
+    alerts = [
+        {'severity': 'high', 'message': 'Patient straight up dead smh :(', 'timestamp': '2025-04-01 16:00'},
+        {'severity': 'medium', 'message': 'Patients got lit no drip', 'timestamp': '2025-04-01 12:30'},
+        {'severity': 'low', 'message': 'Patient snorted the paracetamol - flippin legend', 'timestamp': '2025-04-01 08:00'}
+    ]
+    return render_template('alerts.html', alerts=alerts)
+
 
 @app.route('/medication')
 @login_required
@@ -223,11 +238,6 @@ def medication_add():
         return redirect(url_for('medication'))
 
     return render_template('medication-form.html')
-
-@app.route('/alerts')
-@login_required
-def alerts():
-    return render_template('overview.html')
 
 @app.route('/settings')
 @login_required
