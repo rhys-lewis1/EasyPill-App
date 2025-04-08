@@ -120,7 +120,7 @@ def login():
 @login_required
 def overview():
     user_id = session.get('user_id')
-    schedules = MedicationSchedule.query.filter_by(user_id=user_id).all()
+    schedules = MedicationSchedule.query.filter_by(user_id=user_id).join(Dose).order_by(Dose.time.asc()).all() 
     schedules2=schedules[:2]
     return render_template('overview.html', schedules=schedules2)
 
@@ -246,6 +246,11 @@ def settings():
 def logout():
     session.clear()
     return redirect(url_for('index'))
+
+@app.route('/video')
+@login_required
+def video():
+    return redirect('video.html')
 
 if __name__ == '__main__':
     app.run(debug=True, port="5001")
