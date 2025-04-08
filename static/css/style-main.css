@@ -306,6 +306,10 @@ button.purple:hover {
     color: black;
     font-size: 16px;
 }
+.info-box p{
+    color: #000000;
+    font-size: 13px;
+}
 
 .dot-neg {
     height: 80px;
