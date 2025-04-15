@@ -2,10 +2,6 @@ import serial
 import requests
 import json
 
-SERIAL_PORT = '/dev/ttyACM0'
-BAUD_RATE = 115200
-FLASK_ENDPOINT = 'http://127.0.0.1:5001/api/device-data'
-
 ser = serial.Serial('/dev/ttyACM0', 115200)
 
 while True:
