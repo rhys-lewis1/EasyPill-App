@@ -121,7 +121,7 @@ def login():
 @login_required
 def overview():
     user_id = session.get('user_id')
-    schedules = MedicationSchedule.query.filter_by(user_id=user_id).all()
+    schedules = MedicationSchedule.query.filter_by(user_id=user_id).join(Dose).order_by(Dose.time.asc()).all() 
     schedules2=schedules[:2]
     alerts = Alert.query.filter_by(status='unread').order_by(Alert.time.desc()).all()
 
@@ -260,15 +260,50 @@ def medication_add():
 
     return render_template('medication-form.html')
 
+@app.route('/api/device-data', methods=['POST'])
+def device_data():
+    data = request.get_json()
+    
+    device_id = data.get('device_id')
+    event_time = data.get('event_time')
+    dispensed = data.get('dispensed')
+    servo_angle = data.get('servo_angle')
+    
+    if not all ([device_id, servo_angle is not None, dispensed is not None]):
+        return jsonify({'status': 'error', 'message': 'Missing requred fields'}), 400
+    
+    try:
+        alert = Alert(
+            device_id=device_id,
+            severity='low',
+            message=f"Servo angle: {servo_angle}, Dispensed: {dispensed}",
+            time=datetime.strptime(event_time, '%Y-%m-%d %H:%M:%S') if event_time else datetime.utcnow(),
+            status='unread'
+            )
+        db.session.add(alert)
+        db.session.commit()
+        
+        return jsonify({'status':'success', 'message':'Data logged'}), 201
+    
+    except Exception as e:
+        db.session.rollback()
+        return jsonify({'status':'error', 'message': str(e)}), 500
+                       
+
 @app.route('/settings')
 @login_required
 def settings():
-    return render_template('overview.html')
+    return render_template('settings.html')
 
 @app.route('/logout')
 def logout():
     session.clear()
     return redirect(url_for('index'))
 
+@app.route('/video')
+@login_required
+def video():
+    return redirect('video.html')
+
 if __name__ == '__main__':
-    app.run(debug=True, port="5001")
+    app.run(host='0.0.0.0', port=5001)
