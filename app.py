@@ -2,6 +2,7 @@ from flask import Flask, render_template, request, redirect, session, url_for
 from flask_sqlalchemy import SQLAlchemy
 from datetime import date, timedelta, datetime
 from functools import wraps
+from sqlalchemy import case
 from werkzeug.security import generate_password_hash, check_password_hash
 from models import db, User, Medication, MedicationSchedule, Dose, Alert
 
@@ -122,7 +123,9 @@ def overview():
     user_id = session.get('user_id')
     schedules = MedicationSchedule.query.filter_by(user_id=user_id).all()
     schedules2=schedules[:2]
-    return render_template('overview.html', schedules=schedules2)
+    alerts = Alert.query.filter_by(status='unread').order_by(Alert.time.desc()).all()
+
+    return render_template('overview.html', schedules=schedules2,alerts=alerts)
 
 @app.route('/schedule')
 @app.route('/schedule/<int:week_num>')
@@ -176,12 +179,32 @@ def schedule(week_num=0):
 
 
 @app.route('/alerts')
-@login_required
 def alerts():
-        # Example list (replace with DB query later)
-    alerts =  alerts = Alert.query.order_by(Alert.time.desc()).all()  
+    # Order alerts: unread first, then read
+    alerts = Alert.query.order_by(
+        case(
+            (Alert.status == 'unread', 0),
+            (Alert.status == 'read', 1)
+        ),
+        Alert.time.desc()  # Optional: order by time too (most recent first)
+    ).all()
+
     return render_template('alerts.html', alerts=alerts)
 
+
+@app.route('/mark_alert_read/<int:alert_id>', methods=['POST'])
+def mark_alert_read(alert_id):
+    alert = Alert.query.get_or_404(alert_id)
+    alert.status = 'read'  # Or whatever your status enum string is
+    db.session.commit()
+    return redirect(url_for('alerts'))
+
+@app.route('/mark_alert_read2/<int:alert_id>', methods=['POST'])
+def mark_alert_read2(alert_id):
+    alert = Alert.query.get_or_404(alert_id)
+    alert.status = 'read'  # Or whatever your status enum string is
+    db.session.commit()
+    return redirect(url_for('overview'))
 
 @app.route('/medication')
 @login_required
