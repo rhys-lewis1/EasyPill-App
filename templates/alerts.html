@@ -15,7 +15,7 @@
                     <p>{{ alert.message }}</p>
                     <small>{{ alert.time.strftime('%Y-%m-%d %H:%M') }} | Status: {{ alert.status }}</small>
                 </div>
-        <div>
+                <div>
                 {% if alert.status != 'read' %}
                     <form action="{{ url_for('mark_alert_read', alert_id=alert.id) }}" method="POST">
                         <button type="submit" class="read-btn">Mark as Read</button>
