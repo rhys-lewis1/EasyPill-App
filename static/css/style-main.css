@@ -368,8 +368,17 @@ button.purple:hover {
     margin: 15px;
     padding: 20px;
     width: 400px;
-    max-height: 500px;
+    max-height: 200px;
     overflow-y: auto;
+    position: right;
+}
+
+.alerts-container1 {
+    border-radius: 25px;
+    background: white;
+    margin: 15px;
+    padding: 20px;
+    max-height: 770px;
     position: right;
 }
 
@@ -398,11 +407,22 @@ button.purple:hover {
     font-size: large;
 }
 
+/*------------------- alerts page -------------------*/
+
 .alerts-container {
-    padding: 2rem;
-    display: flex;
-    flex-direction: column;
-    gap: 1rem;
+    border-radius: 25px;
+    background: white;
+    margin: 15px;
+    padding: 20px;
+    width: 45%;
+    max-height: 770px;
+    overflow-y: auto;
+    position: right;
+}
+
+.alerts-container h1{
+    font-size: 25px;
+    color: #000000;
 }
 
 .alert-card {
@@ -483,4 +503,39 @@ button.purple:hover {
 
 .read-btn:hover {
     background-color: #0056b3;
+}
+
+#no_alerts{
+    color: #000000;
+    font-size: 30px;
+}
+
+
+.unread_alerts-container {
+    border-radius: 25px;
+    background: white;
+    margin: 15px;
+    padding: 20px;
+    width: 45%;
+    max-height: 770px;
+    overflow-y: auto;
+    position: right;
+}
+
+.unread_alerts-container h1{
+    font-size: 25px;
+    color: #000000;
+}
+
+.alert-card {
+    border-left: 6px solid;
+    padding: 1rem;
+    border-radius: 10px;
+    background-color: #f9f9f9;
+    box-shadow: 0 2px 6px rgba(0,0,0,0.1);
+}
+
+.alertz-columns{
+    display: flex;
+    justify-content: space-between;
 }

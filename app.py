@@ -180,16 +180,11 @@ def schedule(week_num=0):
 
 @app.route('/alerts')
 def alerts():
-    # Order alerts: unread first, then read
-    alerts = Alert.query.order_by(
-        case(
-            (Alert.status == 'unread', 0),
-            (Alert.status == 'read', 1)
-        ),
-        Alert.time.desc()  # Optional: order by time too (most recent first)
-    ).all()
+    unread_alerts = Alert.query.filter_by(status='unread').order_by(Alert.time.desc()).all()
+    read_alerts = Alert.query.filter_by(status='read').order_by(Alert.time.desc()).all()
+    alerts = Alert.query.all()
 
-    return render_template('alerts.html', alerts=alerts)
+    return render_template('alerts.html', unread_alerts=unread_alerts, read_alerts=read_alerts, alerts=alerts)
 
 
 @app.route('/mark_alert_read/<int:alert_id>', methods=['POST'])
