@@ -29,6 +29,29 @@
                 </div>
                 {% endfor %}
         </div>
+        <div class="alert-box1">
+            <h1>Alerts</h1>
+            <div class="alerts">   
+                <div class="alerts-container1">
+                    {% for alert in alerts %}
+                    <div class="alert-box {{ alert.severity }} {% if alert.status == 'read' %}read{% else %}unread{% endif %}">
+                        <div class="alert-content">
+                            <div class="alert-text">
+                                <p>{{ alert.message }}</p>
+                                <small>{{ alert.time.strftime('%Y-%m-%d %H:%M') }} | Status: {{ alert.status }}</small>
+                            </div>
+                            <div>
+                                <form action="{{ url_for('mark_alert_read2', alert_id=alert.id) }}" method="POST">
+                                    <button type="submit" class="read-btn">Mark as Read</button>
+                                </form>
+                            </div>
+                        </div>
+                    </div>
+                        
+                    {% endfor %}
+                </div>
+            </div>
+        </div>
         <div class="info-box">
             <h1>Temperature and humidity</h1>
             <p>Temperature:27C</p>

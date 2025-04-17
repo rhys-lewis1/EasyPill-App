@@ -6,15 +6,54 @@
 <div class="main-content">
     
     {% if alerts %}
-    <div class="alerts-container">
-        {% for alert in alerts %}
-            <div class="alert-box {{ alert.severity }}">
-                <p><strong>{{ alert.severity | capitalize }} Alert</strong></p>
-                <p>{{ alert.message }}</p>
-                <small>{{ alert.time.strftime('%Y-%m-%d %H:%M') }} | Status: {{ alert.status }}</small>
-            </div>    
-        {% endfor %}
+    <div class="alertz-columns">
+        <div class="alerts-container">
+            <h1>Unread alerts</h1>
+            {% for alert in unread_alerts %}
+            <div class="alert-box {{ alert.severity }} {% if alert.status == 'read' %}read{% else %}unread{% endif %}">
+                <div class="alert-content">
+                    <div class="alert-text">
+                        <p><strong>{{ alert.severity | capitalize }} Alert</strong></p>
+                        <p>{{ alert.message }}</p>
+                        <small>{{ alert.time.strftime('%Y-%m-%d %H:%M') }} | Status: {{ alert.status }}</small>
+                    </div>
+                    <div>
+                        {% if alert.status != 'read' %}
+                        <form action="{{ url_for('mark_alert_read', alert_id=alert.id) }}" method="POST">
+                            <button type="submit" class="read-btn">Mark as Read</button>
+                        </form>
+                        {% endif %}
+                    </div>
+                </div>
+            </div>
+            
+            {% endfor %}
+        </div>
+        <div class="unread_alerts-container">
+            <h1>Read alerts</h1>
+            {% for alert in read_alerts %}
+            <div class="alert-box {{ alert.severity }} {% if alert.status == 'read' %}read{% else %}unread{% endif %}">
+                <div class="alert-content">
+                    <div class="alert-text">
+                        <p><strong>{{ alert.severity | capitalize }} Alert</strong></p>
+                        <p>{{ alert.message }}</p>
+                        <small>{{ alert.time.strftime('%Y-%m-%d %H:%M') }} | Status: {{ alert.status }}</small>
+                    </div>
+                    <div>
+                    {% if alert.status != 'read' %}
+                        <form action="{{ url_for('mark_alert_read', alert_id=alert.id) }}" method="POST">
+                            <button type="submit" class="read-btn">Mark as Read</button>
+                        </form>
+                    {% endif %}
+                    </div>
+                </div>
+            </div>
+            
+            {% endfor %}
+
+        </div>
     </div>
+
     {% else %}
         <p id="no_alerts">No alerts found.</p>
     {% endif %}

@@ -358,8 +358,33 @@ button.purple:hover {
     margin: 15px;
     padding: 20px;
     width: 400px;
-    height: 150px;
+    height: 200px;
     position: right;
+}
+
+.alert-box1{
+    border-radius: 25px;
+    background: white;
+    margin: 15px;
+    padding: 20px;
+    width: 400px;
+    max-height: 200px;
+    overflow-y: auto;
+    position: right;
+}
+
+.alerts-container1 {
+    border-radius: 25px;
+    background: white;
+    margin: 15px;
+    padding: 20px;
+    max-height: 770px;
+    position: right;
+}
+
+.alert-box1 h1{
+    color: black;
+    font-size: 16px;
 }
 
 .medicine-box h1{
@@ -382,11 +407,22 @@ button.purple:hover {
     font-size: large;
 }
 
+/*------------------- alerts page -------------------*/
+
 .alerts-container {
-    padding: 2rem;
-    display: flex;
-    flex-direction: column;
-    gap: 1rem;
+    border-radius: 25px;
+    background: white;
+    margin: 15px;
+    padding: 20px;
+    width: 45%;
+    max-height: 770px;
+    overflow-y: auto;
+    position: right;
+}
+
+.alerts-container h1{
+    font-size: 25px;
+    color: #000000;
 }
 
 .alert-card {
@@ -429,14 +465,77 @@ button.purple:hover {
     padding: 1rem;
     margin-bottom: 1rem;
     color: black;
+    background-color: #f9f9f9;
+    box-shadow: 0 2px 5px rgba(0,0,0,0.1);
+}
+
+.alert-box.high { background-color: #dc3545; color: white; }
+.alert-box.medium { background-color: #ffc107; color: black; }
+.alert-box.low { background-color: green; color: white; }
+.alert-box.none { background-color: #6c757d; color: white; }
+
+/* Specific styles for read/unread status */
+.alert-box.read {
+    background-color: #e9ecef;  /* Light gray for read alerts */
+    color: #6c757d;  /* Darker text for readability */
+}
+
+.alert-content {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 20px;
+}
+
+.alert-text {
+    flex: 1;
+}
+
+.read-btn {
+    padding: 6px 12px;
+    background-color: #007bff;
+    color: white;
+    border: none;
+    border-radius: 6px;
+    cursor: pointer;
+    transition: background-color 0.2s ease;
+}
+
+.read-btn:hover {
+    background-color: #0056b3;
+}
+
+#no_alerts{
+    color: #000000;
+    font-size: 30px;
 }
 
 
-.alert-box.high { background-color: #dc3545; }     /* Red */
-.alert-box.medium { background-color: #ffc107; color: black; }  /* Yellow */
-.alert-box.low { background-color: green; }       /* Blue */
-.alert-box.none { background-color: #6c757d; }      /* Grey */
+.unread_alerts-container {
+    border-radius: 25px;
+    background: white;
+    margin: 15px;
+    padding: 20px;
+    width: 45%;
+    max-height: 770px;
+    overflow-y: auto;
+    position: right;
+}
 
-#no_alerts{
-    color: black;
+.unread_alerts-container h1{
+    font-size: 25px;
+    color: #000000;
+}
+
+.alert-card {
+    border-left: 6px solid;
+    padding: 1rem;
+    border-radius: 10px;
+    background-color: #f9f9f9;
+    box-shadow: 0 2px 6px rgba(0,0,0,0.1);
+}
+
+.alertz-columns{
+    display: flex;
+    justify-content: space-between;
 }

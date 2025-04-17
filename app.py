@@ -2,6 +2,7 @@ from flask import Flask, render_template, request, redirect, session, url_for
 from flask_sqlalchemy import SQLAlchemy
 from datetime import date, timedelta, datetime
 from functools import wraps
+from sqlalchemy import case
 from werkzeug.security import generate_password_hash, check_password_hash
 from models import db, User, Medication, MedicationSchedule, Dose, Alert
 
@@ -122,7 +123,9 @@ def overview():
     user_id = session.get('user_id')
     schedules = MedicationSchedule.query.filter_by(user_id=user_id).join(Dose).order_by(Dose.time.asc()).all() 
     schedules2=schedules[:2]
-    return render_template('overview.html', schedules=schedules2)
+    alerts = Alert.query.filter_by(status='unread').order_by(Alert.time.desc()).all()
+
+    return render_template('overview.html', schedules=schedules2,alerts=alerts)
 
 @app.route('/schedule')
 @app.route('/schedule/<int:week_num>')
@@ -176,12 +179,27 @@ def schedule(week_num=0):
 
 
 @app.route('/alerts')
-@login_required
 def alerts():
-        # Example list (replace with DB query later)
-    alerts =  alerts = Alert.query.order_by(Alert.time.desc()).all()  
-    return render_template('alerts.html', alerts=alerts)
+    unread_alerts = Alert.query.filter_by(status='unread').order_by(Alert.time.desc()).all()
+    read_alerts = Alert.query.filter_by(status='read').order_by(Alert.time.desc()).all()
+    alerts = Alert.query.all()
 
+    return render_template('alerts.html', unread_alerts=unread_alerts, read_alerts=read_alerts, alerts=alerts)
+
+
+@app.route('/mark_alert_read/<int:alert_id>', methods=['POST'])
+def mark_alert_read(alert_id):
+    alert = Alert.query.get_or_404(alert_id)
+    alert.status = 'read'  # Or whatever your status enum string is
+    db.session.commit()
+    return redirect(url_for('alerts'))
+
+@app.route('/mark_alert_read2/<int:alert_id>', methods=['POST'])
+def mark_alert_read2(alert_id):
+    alert = Alert.query.get_or_404(alert_id)
+    alert.status = 'read'  # Or whatever your status enum string is
+    db.session.commit()
+    return redirect(url_for('overview'))
 
 @app.route('/medication')
 @login_required
@@ -237,6 +255,36 @@ def medication_add():
 
     return render_template('medication-form.html')
 
+@app.route('/api/device-data', methods=['POST'])
+def device_data():
+    data = request.get_json()
+    
+    device_id = data.get('device_id')
+    event_time = data.get('event_time')
+    dispensed = data.get('dispensed')
+    servo_angle = data.get('servo_angle')
+    
+    if not all ([device_id, servo_angle is not None, dispensed is not None]):
+        return jsonify({'status': 'error', 'message': 'Missing requred fields'}), 400
+    
+    try:
+        alert = Alert(
+            device_id=device_id,
+            severity='low',
+            message=f"Servo angle: {servo_angle}, Dispensed: {dispensed}",
+            time=datetime.strptime(event_time, '%Y-%m-%d %H:%M:%S') if event_time else datetime.utcnow(),
+            status='unread'
+            )
+        db.session.add(alert)
+        db.session.commit()
+        
+        return jsonify({'status':'success', 'message':'Data logged'}), 201
+    
+    except Exception as e:
+        db.session.rollback()
+        return jsonify({'status':'error', 'message': str(e)}), 500
+                       
+
 @app.route('/settings')
 @login_required
 def settings():
@@ -253,4 +301,4 @@ def video():
     return redirect('video.html')
 
 if __name__ == '__main__':
-    app.run(debug=True, port="5001")
+    app.run(host='0.0.0.0', port=5001)
