@@ -56,12 +56,13 @@ class Dose(db.Model):
     def __repr__(self):
         return f"<Schedule {self.medication.name} at {self.time}>"
 
-    
 
 class Device(db.Model):
     id = db.Column(db.Integer, primary_key=True)
     user_id = db.Column(db.Integer, db.ForeignKey('user.id'), unique=True, nullable=False)
-    status = db.Column(db.Enum('daily', 'specific_days', 'x_days', name="repeat_types"), nullable=False)
+    status = db.Column(db.Enum('on', 'off', name="device_status"), nullable=False)
+    temperature = db.Column(db.Float, nullable=False)
+    humidity = db.Column(db.Float, nullable=False)
 
     alert = db.relationship('Alert', backref='device', lazy=True)
 
