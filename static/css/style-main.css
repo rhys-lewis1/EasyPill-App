@@ -367,7 +367,7 @@ button.purple:hover {
     background: white;
     margin: 15px;
     padding: 20px;
-    width: 400px;
+    width: 600px;
     max-height: 200px;
     overflow-y: auto;
     position: right;
@@ -538,4 +538,52 @@ button.purple:hover {
 .alertz-columns{
     display: flex;
     justify-content: space-between;
+}
+
+#title-fill-device {
+    color: #333;
+    font-size: 28px;
+    font-weight: bold;
+    margin-bottom: 20px;
+    text-align: center;
+}
+
+
+.fill-device {
+    display: flex;
+    justify-content: center;
+    flex-direction: column;
+    width: 500px;
+    gap: 15px;
+    background-color: #f8f9fa;
+    padding: 20px;
+    border-radius: 15px;
+    box-shadow: 0 4px 10px rgba(0, 0, 0, 0.1);
+    margin: 0 auto;
+}
+
+.fill-device-with {
+    background-color: white;
+    padding: 15px 20px;
+    border-radius: 10px;
+    box-shadow: 0 2px 6px rgba(0,0,0,0.08);
+    font-size: 18px;
+    font-weight: 500;
+    color: #212529;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+}
+
+.fill-device-with::before {
+    content: "💊";
+    margin-right: 10px;
+    font-size: 20px;
+}
+
+p {
+    text-align: center;
+    font-size: 18px;
+    color: #555;
+    padding: 30px;
 }

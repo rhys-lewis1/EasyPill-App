@@ -1,0 +1,31 @@
+{% extends "overlay-main.html" %}
+
+{% block title %}Fill Device{% endblock %}
+
+{% block content %}
+
+
+
+<div class="main-content">
+
+    <h1 id="title-fill-device">Medications to Dispense Today</h1>
+
+    {% if today_doses %}
+        <div class="fill-device">
+            {% for schedule, dose in today_doses %}
+                <div class="fill-device-with">
+                    {{ dose.time.strftime('%H:%M') }} | {{ schedule.medication.name }} | ({{ dose.amount }})
+                </div>
+            {% endfor %}
+            </div>
+    {% else %}
+        <p>No medications need to be dispensed today.</p>
+    {% endif %}
+
+</div>
+
+
+
+
+
+{% endblock %}
