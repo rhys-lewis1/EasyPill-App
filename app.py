@@ -1,4 +1,4 @@
-from flask import Flask, render_template, request, redirect, session, url_for
+from flask import Flask, flash, render_template, request, redirect, session, url_for
 from flask_sqlalchemy import SQLAlchemy
 from datetime import date, timedelta, datetime
 from functools import wraps
@@ -163,6 +163,15 @@ def fill_device():
     today_doses.sort(key=lambda entry: entry[1].time)
 
     return render_template('fill_device.html', today_doses=today_doses)
+
+@app.route('/confirm-fill', methods=['POST'])
+@login_required
+def confirm_fill():
+    user_id = session.get('user_id')
+    # You can store a confirmation status in the database if needed
+    flash('✅ Device filling confirmed for today!', 'success')
+    return redirect(url_for('fill_device'))
+
 
 
 @app.route('/schedule')
