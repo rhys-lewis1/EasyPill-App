@@ -1,4 +1,4 @@
-from flask import Flask, render_template, request, redirect, session, url_for
+from flask import Flask, flash, render_template, request, redirect, session, url_for
 from flask_sqlalchemy import SQLAlchemy
 from datetime import date, timedelta, datetime
 from functools import wraps
@@ -132,6 +132,53 @@ def overview():
     device_present=user_has_device(user_id=user_id)
 
     return render_template('overview.html', schedules=schedules2,alerts=alerts,device_present=device_present)
+
+@app.route('/fill-device')
+@login_required
+def fill_device():
+    user_id = session.get('user_id')
+    schedules = MedicationSchedule.query.filter_by(user_id=user_id).all()
+    today = date.today()
+    weekday = today.weekday()  # 0=Monday
+
+    today_doses = []
+
+    for schedule in schedules:
+        for dose in schedule.doses:
+            # Repeat daily
+            if schedule.repeat_type == "daily":
+                today_doses.append((schedule, dose))
+
+            # Repeat on specific days
+            elif schedule.repeat_type == "specific_days":
+                if schedule.specific_days:
+                    selected_days = schedule.specific_days.split(",")
+                    day_map = {'mon': 0, 'tue': 1, 'wed': 2, 'thu': 3, 'fri': 4, 'sat': 5, 'sun': 6}
+                    for d in selected_days:
+                        if day_map.get(d.strip().lower()) == weekday:
+                            today_doses.append((schedule, dose))
+
+            # Repeat every x days
+            elif schedule.repeat_type == "x_days" and schedule.x_interval_datetime and schedule.x_interval:
+                start_date = schedule.x_interval_datetime.date()
+                delta = (today - start_date).days
+                if delta >= 0 and delta % schedule.x_interval == 0:
+                    today_doses.append((schedule, dose))
+
+    # Sort by dose time (for order of dispensation)
+    today_doses.sort(key=lambda entry: entry[1].time)
+
+    return render_template('fill_device.html', today_doses=today_doses)
+
+@app.route('/confirm-fill', methods=['POST'])
+@login_required
+def confirm_fill():
+    user_id = session.get('user_id')
+    # You can store a confirmation status in the database if needed
+    flash('✅ Device filling confirmed for today!', 'success')
+    return redirect(url_for('fill_device'))
+
+
 
 @app.route('/schedule')
 @app.route('/schedule/<int:week_num>')
@@ -305,6 +352,8 @@ def logout():
 @login_required
 def video():
     return redirect('video.html')
+
+
 
 if __name__ == '__main__':
     app.run(host='0.0.0.0', port=5001)
