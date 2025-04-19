@@ -4,7 +4,7 @@ from datetime import date, timedelta, datetime
 from functools import wraps
 from sqlalchemy import case
 from werkzeug.security import generate_password_hash, check_password_hash
-from models import db, User, Medication, MedicationSchedule, Dose, Alert
+from models import db, User, Medication, MedicationSchedule, Dose, Alert, Device
 
 
 app = Flask(__name__)
@@ -56,6 +56,10 @@ def delete_schedule(schedule_id):
     schedule = MedicationSchedule.query.get_or_404(schedule_id)
     db.session.delete(schedule)
     db.session.commit()
+
+#used to verify whether or not a user has linked their acount with a device
+def user_has_device(user_id: int) -> bool:
+    return db.session.query(Device).filter(Device.user_id == user_id).first() is not None
 
 #--------------- FUNCTIONALITY ---------------
 
@@ -125,7 +129,9 @@ def overview():
     schedules2=schedules[:2]
     alerts = Alert.query.filter_by(status='unread').order_by(Alert.time.desc()).all()
 
-    return render_template('overview.html', schedules=schedules2,alerts=alerts)
+    device_present=user_has_device(user_id=user_id)
+
+    return render_template('overview.html', schedules=schedules2,alerts=alerts,device_present=device_present)
 
 @app.route('/schedule')
 @app.route('/schedule/<int:week_num>')
