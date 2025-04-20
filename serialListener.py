@@ -12,7 +12,7 @@ while True:
         data = json.loads(line)
         print("parsed", data)
         
-        response = requests.post("http://127.0.0.1:5001/api/medication-dispensed", json=data, timeout=5)
+        response = requests.post("http://127.0.0.1:5001/api/device-data", json=data, timeout=5)
         print("server response", response.status_code, response.text)
         
     except json.JSONDecodeError:

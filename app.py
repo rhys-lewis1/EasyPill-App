@@ -308,8 +308,7 @@ def medication_add():
 
     return render_template('medication-form.html')
 
-@app.route('/api/medication-dispensed', methods=['POST'])
-def mark_dispensed():
+def mark_dispensed(data):
     try:
         data = request.get_json()
         device_id = data.get('device_id')
@@ -333,6 +332,62 @@ def mark_dispensed():
         db.session.commit()
 
         return jsonify({'status': 'success', 'message': 'Medication dispense recorded successfully'}), 200
+    except Exception as e:
+        return jsonify({'status': 'error', 'message': str(e)}), 500
+
+
+def update_device_status(data):
+    try:
+        data = request.get_json()
+        user_id = data.get('user_id')
+        status = data.get('status')
+        temperature = data.get('temperature')
+        humidity = data.get('humidity')
+                
+        if user_id is None or status is None or temperature is None or humidity is None:
+            return jsonify({'status': 'error', 'message': 'Missing required parameters'}), 400
+
+        # Check if a device already exists for this user
+        device = Device.query.filter_by(user_id=user_id).first()
+
+        if device:
+            device.status = status
+            device.temperature = temperature
+            device.humidity = humidity
+        else:
+            device = Device(
+                user_id=user_id,
+                status=status,
+                temperature=temperature,
+                humidity=humidity
+            )
+            db.session.add(device)
+        db.session.flush()
+        db.session.commit()
+
+        return jsonify({'status': 'success', 'message': 'Device table updated successfully'}), 200
+    except Exception as e:
+        return jsonify({'status': 'error', 'message': str(e)}), 500
+
+@app.route('/api/device-data', methods=['POST'])
+def handle_device_data():
+    try:
+        data = request.get_json()
+        
+        # Log incoming data
+        print("Received payload:", data)
+
+        # === Check if it's medication dispense data ===
+        if 'servo_angle' in data and 'dispensed' in data:
+            return mark_dispensed(data)
+
+        # === Check if it's general device status data ===
+        elif 'status' in data and 'temperature' in data and 'humidity' in data:
+            return update_device_status(data)
+
+        else:
+            return jsonify({'status': 'error', 'message': 'Unknown data format'}), 400
+
     except Exception as e:
         return jsonify({'status': 'error', 'message': str(e)}), 500
 
