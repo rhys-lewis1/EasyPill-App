@@ -1,10 +1,10 @@
-from flask import Flask, flash, render_template, request, redirect, session, url_for
+from flask import jsonify, Flask, flash, render_template, request, redirect, session, url_for
 from flask_sqlalchemy import SQLAlchemy
 from datetime import date, timedelta, datetime
 from functools import wraps
 from sqlalchemy import case
 from werkzeug.security import generate_password_hash, check_password_hash
-from models import db, User, Medication, MedicationSchedule, Dose, Alert, Device
+from models import db, User, Medication, MedicationDispense, MedicationSchedule, Dose, Alert, Device
 
 
 app = Flask(__name__)
@@ -308,35 +308,34 @@ def medication_add():
 
     return render_template('medication-form.html')
 
-@app.route('/api/device-data', methods=['POST'])
-def device_data():
-    data = request.get_json()
-    
-    device_id = data.get('device_id')
-    event_time = data.get('event_time')
-    dispensed = data.get('dispensed')
-    servo_angle = data.get('servo_angle')
-    
-    if not all ([device_id, servo_angle is not None, dispensed is not None]):
-        return jsonify({'status': 'error', 'message': 'Missing requred fields'}), 400
-    
+@app.route('/api/medication-dispensed', methods=['POST'])
+def mark_dispensed():
     try:
-        alert = Alert(
+        data = request.get_json()
+        device_id = data.get('device_id')
+        servo_angle = data.get('servo_angle')
+        dispensed = data.get('dispensed')
+        notes = data.get('notes', 'from kat!')
+        event_time = data.get('event_time')
+
+        if not all([device_id, servo_angle is not None, dispensed is not None]):
+            return jsonify({'status': 'error', 'message': 'Missing required parameters'}), 400
+
+        medication_dispense = MedicationDispense(
             device_id=device_id,
-            severity='low',
-            message=f"Servo angle: {servo_angle}, Dispensed: {dispensed}",
-            time=datetime.strptime(event_time, '%Y-%m-%d %H:%M:%S') if event_time else datetime.utcnow(),
-            status='unread'
-            )
-        db.session.add(alert)
+            event_time=datetime.strptime(event_time, '%Y-%m-%d %H:%M:%S') if event_time else datetime.utcnow(),
+            notes=notes,
+            servo_angle=servo_angle
+        )
+
+        db.session.add(medication_dispense)
+        db.session.flush()
         db.session.commit()
-        
-        return jsonify({'status':'success', 'message':'Data logged'}), 201
-    
+
+        return jsonify({'status': 'success', 'message': 'Medication dispense recorded successfully'}), 200
     except Exception as e:
-        db.session.rollback()
-        return jsonify({'status':'error', 'message': str(e)}), 500
-                       
+        return jsonify({'status': 'error', 'message': str(e)}), 500
+
 
 @app.route('/settings')
 @login_required
@@ -357,3 +356,4 @@ def video():
 
 if __name__ == '__main__':
     app.run(host='0.0.0.0', port=5001)
+

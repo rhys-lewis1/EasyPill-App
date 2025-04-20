@@ -27,6 +27,21 @@ class Medication(db.Model):
     def __repr__(self):
         return f"<Medication: {self.name} \n {self.description}>"
     
+class MedicationDispense(db.Model):
+    __tablename__ = 'medicationdispense'
+
+    id = db.Column(db.Integer, primary_key=True)
+    device_id = db.Column(db.Integer, db.ForeignKey('device.id'), nullable=False)
+    event_time = db.Column(db.DateTime, nullable=False, default=datetime.utcnow)
+    dispensed = db.Column(db.Boolean, nullable=False, default=0)
+    notes = db.Column(db.String, nullable=True)
+    servo_angle = db.Column(db.Integer, nullable=False)
+
+    device = db.relationship('Device', backref='medicationdispense', lazy=True)
+
+    def __repr__(self):
+        return f"<MedicationDispense device_id={self.device_id}, event_time={self.event_time}, dispensed={self.dispensed}, servo_angle={self.servo_angle}>"
+
 
 class MedicationSchedule(db.Model):
     __tablename__ = 'medicationschedule'
@@ -44,7 +59,6 @@ class MedicationSchedule(db.Model):
     def __repr__(self):
         return f"<Schedule {self.medication.name} at {self.repeat_type}>"
     
-
 class Dose(db.Model):
     id = db.Column(db.Integer, primary_key=True)
     schedule_id = db.Column(db.Integer, db.ForeignKey('medicationschedule.id'), nullable=False)
