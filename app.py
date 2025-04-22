@@ -1,10 +1,10 @@
-from flask import Flask, render_template, request, redirect, session, url_for
+from flask import jsonify, Flask, flash, render_template, request, redirect, session, url_for
 from flask_sqlalchemy import SQLAlchemy
 from datetime import date, timedelta, datetime
 from functools import wraps
 from sqlalchemy import case
 from werkzeug.security import generate_password_hash, check_password_hash
-from models import db, User, Medication, MedicationSchedule, Dose, Alert
+from models import db, User, Medication, MedicationDispense, MedicationSchedule, Dose, Alert, Device
 
 
 app = Flask(__name__)
@@ -56,6 +56,10 @@ def delete_schedule(schedule_id):
     schedule = MedicationSchedule.query.get_or_404(schedule_id)
     db.session.delete(schedule)
     db.session.commit()
+
+#used to verify whether or not a user has linked their acount with a device
+def user_has_device(user_id: int) -> bool:
+    return db.session.query(Device).filter(Device.user_id == user_id).first() is not None
 
 #--------------- FUNCTIONALITY ---------------
 
@@ -121,11 +125,96 @@ def login():
 @login_required
 def overview():
     user_id = session.get('user_id')
-    schedules = MedicationSchedule.query.filter_by(user_id=user_id).join(Dose).order_by(Dose.time.asc()).all() 
-    schedules2=schedules[:2]
-    alerts = Alert.query.filter_by(status='unread').order_by(Alert.time.desc()).all()
+    schedules = MedicationSchedule.query.filter_by(user_id=user_id).all()
 
-    return render_template('overview.html', schedules=schedules2,alerts=alerts)
+    upcoming_doses = []
+
+    now = datetime.now()
+    end_time = now + timedelta(days=7)  # look ahead 7 days max
+
+    for schedule in schedules:
+        for dose in schedule.doses:
+            # Generate upcoming datetimes for this dose
+            for i in range(7):  # look up to 7 days ahead
+                check_date = now.date() + timedelta(days=i)
+                dose_datetime = datetime.combine(check_date, dose.time)
+
+                if dose_datetime >= now:
+                    if schedule.repeat_type == "daily":
+                        upcoming_doses.append((dose_datetime, schedule, dose))
+                    elif schedule.repeat_type == "specific_days":
+                        if schedule.specific_days:
+                            selected_days = schedule.specific_days.split(",")
+                            day_map = {'mon': 0, 'tue': 1, 'wed': 2, 'thu': 3, 'fri': 4, 'sat': 5, 'sun': 6}
+                            if day_map.get(check_date.strftime('%a').lower()) in [
+                                day_map[d.strip().lower()] for d in selected_days
+                            ]:
+                                upcoming_doses.append((dose_datetime, schedule, dose))
+                    elif schedule.repeat_type == "x_days" and schedule.x_interval_datetime and schedule.x_interval:
+                        start_date = schedule.x_interval_datetime.date()
+                        delta = (check_date - start_date).days
+                        if delta >= 0 and delta % schedule.x_interval == 0:
+                            upcoming_doses.append((dose_datetime, schedule, dose))
+
+    # Sort and slice
+    upcoming_doses.sort(key=lambda x: x[0])
+    next_three = upcoming_doses[:3]
+
+    alerts = Alert.query.filter_by(status='unread').order_by(Alert.time.desc()).all()
+    device_present=user_has_device(user_id=user_id)
+    return render_template(
+        'overview.html',
+        next_three=next_three,
+        alerts=alerts,
+        device_present=device_present
+    )
+
+@app.route('/fill-device')
+@login_required
+def fill_device():
+    user_id = session.get('user_id')
+    schedules = MedicationSchedule.query.filter_by(user_id=user_id).all()
+    today = date.today()
+    weekday = today.weekday()  # 0=Monday
+
+    today_doses = []
+
+    for schedule in schedules:
+        for dose in schedule.doses:
+            # Repeat daily
+            if schedule.repeat_type == "daily":
+                today_doses.append((schedule, dose))
+
+            # Repeat on specific days
+            elif schedule.repeat_type == "specific_days":
+                if schedule.specific_days:
+                    selected_days = schedule.specific_days.split(",")
+                    day_map = {'mon': 0, 'tue': 1, 'wed': 2, 'thu': 3, 'fri': 4, 'sat': 5, 'sun': 6}
+                    for d in selected_days:
+                        if day_map.get(d.strip().lower()) == weekday:
+                            today_doses.append((schedule, dose))
+
+            # Repeat every x days
+            elif schedule.repeat_type == "x_days" and schedule.x_interval_datetime and schedule.x_interval:
+                start_date = schedule.x_interval_datetime.date()
+                delta = (today - start_date).days
+                if delta >= 0 and delta % schedule.x_interval == 0:
+                    today_doses.append((schedule, dose))
+
+    # Sort by dose time (for order of dispensation)
+    today_doses.sort(key=lambda entry: entry[1].time)
+
+    return render_template('fill_device.html', today_doses=today_doses)
+
+@app.route('/confirm-fill', methods=['POST'])
+@login_required
+def confirm_fill():
+    user_id = session.get('user_id')
+    # You can store a confirmation status in the database if needed
+    flash('✅ Device filling confirmed for today!', 'success')
+    return redirect(url_for('fill_device'))
+
+
 
 @app.route('/schedule')
 @app.route('/schedule/<int:week_num>')
@@ -255,35 +344,89 @@ def medication_add():
 
     return render_template('medication-form.html')
 
-@app.route('/api/device-data', methods=['POST'])
-def device_data():
-    data = request.get_json()
-    
-    device_id = data.get('device_id')
-    event_time = data.get('event_time')
-    dispensed = data.get('dispensed')
-    servo_angle = data.get('servo_angle')
-    
-    if not all ([device_id, servo_angle is not None, dispensed is not None]):
-        return jsonify({'status': 'error', 'message': 'Missing requred fields'}), 400
-    
+def mark_dispensed(data):
     try:
-        alert = Alert(
+        data = request.get_json()
+        device_id = data.get('device_id')
+        servo_angle = data.get('servo_angle')
+        dispensed = data.get('dispensed')
+        notes = data.get('notes', 'from kat!')
+        event_time = data.get('event_time')
+
+        if not all([device_id, servo_angle is not None, dispensed is not None]):
+            return jsonify({'status': 'error', 'message': 'Missing required parameters'}), 400
+
+        medication_dispense = MedicationDispense(
             device_id=device_id,
-            severity='low',
-            message=f"Servo angle: {servo_angle}, Dispensed: {dispensed}",
-            time=datetime.strptime(event_time, '%Y-%m-%d %H:%M:%S') if event_time else datetime.utcnow(),
-            status='unread'
-            )
-        db.session.add(alert)
+            event_time=datetime.strptime(event_time, '%Y-%m-%d %H:%M:%S') if event_time else datetime.utcnow(),
+            notes=notes,
+            servo_angle=servo_angle
+        )
+
+        db.session.add(medication_dispense)
+        db.session.flush()
         db.session.commit()
-        
-        return jsonify({'status':'success', 'message':'Data logged'}), 201
-    
+
+        return jsonify({'status': 'success', 'message': 'Medication dispense recorded successfully'}), 200
     except Exception as e:
-        db.session.rollback()
-        return jsonify({'status':'error', 'message': str(e)}), 500
-                       
+        return jsonify({'status': 'error', 'message': str(e)}), 500
+
+
+def update_device_status(data):
+    try:
+        data = request.get_json()
+        user_id = data.get('user_id')
+        status = data.get('status')
+        temperature = data.get('temperature')
+        humidity = data.get('humidity')
+                
+        if user_id is None or status is None or temperature is None or humidity is None:
+            return jsonify({'status': 'error', 'message': 'Missing required parameters'}), 400
+
+        # Check if a device already exists for this user
+        device = Device.query.filter_by(user_id=user_id).first()
+
+        if device:
+            device.status = status
+            device.temperature = temperature
+            device.humidity = humidity
+        else:
+            device = Device(
+                user_id=user_id,
+                status=status,
+                temperature=temperature,
+                humidity=humidity
+            )
+            db.session.add(device)
+        db.session.flush()
+        db.session.commit()
+
+        return jsonify({'status': 'success', 'message': 'Device table updated successfully'}), 200
+    except Exception as e:
+        return jsonify({'status': 'error', 'message': str(e)}), 500
+
+@app.route('/api/device-data', methods=['POST'])
+def handle_device_data():
+    try:
+        data = request.get_json()
+        
+        # Log incoming data
+        print("Received payload:", data)
+
+        # === Check if it's medication dispense data ===
+        if 'servo_angle' in data and 'dispensed' in data:
+            return mark_dispensed(data)
+
+        # === Check if it's general device status data ===
+        elif 'status' in data and 'temperature' in data and 'humidity' in data:
+            return update_device_status(data)
+
+        else:
+            return jsonify({'status': 'error', 'message': 'Unknown data format'}), 400
+
+    except Exception as e:
+        return jsonify({'status': 'error', 'message': str(e)}), 500
+
 
 @app.route('/settings')
 @login_required
@@ -300,5 +443,8 @@ def logout():
 def video():
     return redirect('video.html')
 
+
+
 if __name__ == '__main__':
     app.run(host='0.0.0.0', port=5001)
+
