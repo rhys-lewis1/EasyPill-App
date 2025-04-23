@@ -372,7 +372,7 @@ def mark_dispensed(data):
         return jsonify({'status': 'error', 'message': str(e)}), 500
 
 
-def post_alert():
+def post_alert(data):
     try:
         data = request.get_json()
 
