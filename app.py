@@ -314,7 +314,7 @@ def mark_dispensed(data):
         device_id = data.get('device_id')
         servo_angle = data.get('servo_angle')
         dispensed = data.get('dispensed')
-        notes = data.get('notes', 'from kat!')
+        notes = data.get('notes')
         event_time = data.get('event_time')
 
         if not all([device_id, servo_angle is not None, dispensed is not None]):
@@ -335,6 +335,39 @@ def mark_dispensed(data):
     except Exception as e:
         return jsonify({'status': 'error', 'message': str(e)}), 500
 
+
+def post_alert():
+    try:
+        data = request.get_json()
+
+        device_id = data.get('device_id')
+        severity = data.get('severity')
+        message = data.get('message')
+        status = data.get('status')
+        time = data.get('time')
+        dose_id = data.get('dose_id')
+
+        # Check for required fields
+        if not all([device_id, severity, message, status, time, dose_id]):
+            return jsonify({'status': 'error', 'message': 'Missing required parameters'}), 400
+
+        alert = Alert(
+            device_id=device_id,
+            severity=severity,
+            message=message,
+            status=status,
+            event_time=datetime.strptime(event_time, '%Y-%m-%d %H:%M:%S') if event_time else datetime.utcnow(),
+            dose_id=dose_id
+        )
+
+        db.session.add(alert)
+        db.session.flush()
+        db.session.commit()
+
+        return jsonify({'status': 'success', 'message': 'Alert saved to database'}), 200
+
+    except Exception as e:
+        return jsonify({'status': 'error', 'message': str(e)}), 500
 
 def update_device_status(data):
     try:
