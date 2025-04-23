@@ -309,13 +309,13 @@ button.purple:hover {
     margin-top: 10px;
 }
   
-
+/*Overview Page*/
 
 .overview{
     display: flex;
     flex-wrap: wrap;
     align-items: flex-start; /* <--- This makes all boxes align at the top */
-    gap: 20px;
+    gap: 15px;
     max-width: 100%;
     overflow-x: hidden
 }
@@ -325,7 +325,7 @@ button.purple:hover {
     background: white;
     margin: 15px;
     padding: 20px;
-    width: 200px;
+    width: 180px;
     height: 200px;
 }
 
@@ -354,14 +354,65 @@ button.purple:hover {
     display: inline-block;
 }
 
-.medicine-box{
+.medicine-box {
     border-radius: 25px;
     background: white;
-    margin: 15px;
+    margin: 15px auto;
     padding: 20px;
-    width: 400px;
+    width: 500px;
     height: 200px;
-    position: right;
+    overflow-y: auto;
+    box-shadow: 0 4px 12px rgba(0,0,0,0.1);
+}
+
+.medicine-box h1 {
+    color: black;
+    font-size: 20px;
+    margin-bottom: 15px;
+    text-align: center;
+}
+.medicine-box p{
+    color: black;
+    font-size: 10px;
+}
+
+.day-block {
+    margin-bottom: 30px;
+    padding: 10px;
+    border-bottom: 1px solid #ccc;
+}
+
+.day-header {
+    font-size: 18px;
+    color: #333;
+    margin-bottom: 10px;
+}
+
+.reminder {
+    padding: 10px;
+    border-radius: 10px;
+    background-color: #f2f2f2;
+    box-shadow: 0 1px 4px rgba(0,0,0,0.1);
+    margin: 8px 0;
+}
+
+.reminder p {
+    margin: 0;
+    color: #222;
+    font-size: 14px;
+    line-height: 1.4;
+}
+
+.repeat {
+    color: #666;
+    font-size: 12px;
+}
+
+.empty {
+    color: #aaa;
+    font-size: 14px;
+    font-style: italic;
+    margin-left: 10px;
 }
 
 .alert-box1{
@@ -389,25 +440,6 @@ button.purple:hover {
     font-size: 16px;
 }
 
-.medicine-box h1{
-    color: black;
-    font-size: 16px;
-}
-
-.reminder{
-    border-radius: 15px;
-    background-color: grey;
-    margin: 15px;
-    width: stretch;
-    height: stretch;
-    display: grid;
-    place-items: center;
-}
-
-.reminder p1{
-    color: black;
-    font-size: large;
-}
 
 /*------------------- alerts page -------------------*/
 

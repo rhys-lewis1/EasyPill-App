@@ -125,13 +125,49 @@ def login():
 @login_required
 def overview():
     user_id = session.get('user_id')
-    schedules = MedicationSchedule.query.filter_by(user_id=user_id).join(Dose).order_by(Dose.time.asc()).all() 
-    schedules2=schedules[:2]
+    schedules = MedicationSchedule.query.filter_by(user_id=user_id).all()
+
+    upcoming_doses = []
+
+    now = datetime.now()
+    end_time = now + timedelta(days=7)  # look ahead 7 days max
+
+    for schedule in schedules:
+        for dose in schedule.doses:
+            # Generate upcoming datetimes for this dose
+            for i in range(7):  # look up to 7 days ahead
+                check_date = now.date() + timedelta(days=i)
+                dose_datetime = datetime.combine(check_date, dose.time)
+
+                if dose_datetime >= now:
+                    if schedule.repeat_type == "daily":
+                        upcoming_doses.append((dose_datetime, schedule, dose))
+                    elif schedule.repeat_type == "specific_days":
+                        if schedule.specific_days:
+                            selected_days = schedule.specific_days.split(",")
+                            day_map = {'mon': 0, 'tue': 1, 'wed': 2, 'thu': 3, 'fri': 4, 'sat': 5, 'sun': 6}
+                            if day_map.get(check_date.strftime('%a').lower()) in [
+                                day_map[d.strip().lower()] for d in selected_days
+                            ]:
+                                upcoming_doses.append((dose_datetime, schedule, dose))
+                    elif schedule.repeat_type == "x_days" and schedule.x_interval_datetime and schedule.x_interval:
+                        start_date = schedule.x_interval_datetime.date()
+                        delta = (check_date - start_date).days
+                        if delta >= 0 and delta % schedule.x_interval == 0:
+                            upcoming_doses.append((dose_datetime, schedule, dose))
+
+    # Sort and slice
+    upcoming_doses.sort(key=lambda x: x[0])
+    next_three = upcoming_doses[:3]
+
     alerts = Alert.query.filter_by(status='unread').order_by(Alert.time.desc()).all()
-
     device_present=user_has_device(user_id=user_id)
-
-    return render_template('overview.html', schedules=schedules2,alerts=alerts,device_present=device_present)
+    return render_template(
+        'overview.html',
+        next_three=next_three,
+        alerts=alerts,
+        device_present=device_present
+    )
 
 @app.route('/fill-device')
 @login_required

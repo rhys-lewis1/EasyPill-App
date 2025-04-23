@@ -16,24 +16,37 @@
         </div>
 
         <div class="medicine-box">
-            <h1>Schedule</h1>
-                {% for schedule in schedules %}
+            <h1>Schedule: Next 3 Medicine</h1>
+            {% if next_three %}
+            {% for dt, schedule, dose in next_three %}
                 <div class="reminder">
                     <p>
-                        {{ schedule.medication.name }}
-                        {% for dose in schedule.doses %}
-                            {{ dose.time.strftime('%H:%M ') }}
-                        {% endfor %}
+                        <strong>{{ schedule.medication.name }}</strong><br>
+                        Time: {{ dt.strftime('%A, %B %d at %H:%M') }}<br>
                         {% if schedule.repeat_type == 'daily' %}
-                            Every Day
+                            <span class="repeat">Every Day</span>
                         {% elif schedule.repeat_type == 'x_days' %}
-                            Every {{ schedule.x_interval }} Day(s)
+                            <span class="repeat">Every {{ schedule.x_interval }} Day(s)</span>
                         {% elif schedule.repeat_type == 'specific_days' %}
-                            {{ schedule.specific_days.replace(",", ", ") }}
+                            <span class="repeat">{{ schedule.specific_days.replace(",", ", ") }}</span>
                         {% endif %}
                     </p>
                 </div>
-                {% endfor %}
+            {% endfor %}
+        {% else %}
+            <p class="empty">No upcoming medications in the next 7 days.</p>
+        {% endif %}
+        </div>
+
+        <div class="info-box">
+            <h1>Temperature and humidity</h1>
+            {% if device_present %}
+                <p>Device not connected</p>
+            {% else %}
+                <p>Temperature:26C</p>
+                <p>humidity:81.0</p>
+            {% endif %}
+
         </div>
 
         <div class="alert-box1">
@@ -62,17 +75,6 @@
                 <p id="no_alerts">No alerts found.</p>
                 {% endif %}
             </div>
-        </div>
-
-        <div class="info-box">
-            <h1>Temperature and humidity</h1>
-            {% if device_present %}
-                <p>Device not connected</p>
-            {% else %}
-                <p>Temperature:26C</p>
-                <p>humidity:81.0</p>
-            {% endif %}
-
         </div>
     </div>
 </div>
