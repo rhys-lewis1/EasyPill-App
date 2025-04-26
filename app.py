@@ -126,7 +126,9 @@ def login():
 def overview():
     user_id = session.get('user_id')
     schedules = MedicationSchedule.query.filter_by(user_id=user_id).all()
-
+    device=Device.query.filter_by(user_id=user_id).all()
+    temperature=device[0].temperature
+    humidity=device[0].humidity
     upcoming_doses = []
 
     now = datetime.now()
@@ -166,7 +168,9 @@ def overview():
         'overview.html',
         next_three=next_three,
         alerts=alerts,
-        device_present=device_present
+        device_present=device_present,
+        humidity=humidity,
+        temperature=temperature
     )
 
 @app.route('/fill-device')

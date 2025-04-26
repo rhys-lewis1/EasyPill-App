@@ -327,6 +327,10 @@ button.purple:hover {
     padding: 20px;
     width: 180px;
     height: 200px;
+    display: flex;          /* NEW: make it flex */
+    flex-direction: column; /* Stack .reminders vertically */
+    flex-wrap: nowrap; /* don't wrap */
+    overflow: hidden;
 }
 
 .info-box h1{
@@ -338,6 +342,24 @@ button.purple:hover {
     font-size: 13px;
 }
 
+.info-box-button{
+    border-radius: 25px;
+    background: white;
+    margin: 15px;
+    padding: 20px;
+    width: 180px;
+    height: 200px;
+    flex-wrap: nowrap; /* don't wrap */
+    overflow: hidden;
+}
+.info-box-button h1{
+    color: black;
+    font-size: 16px;
+}
+.info-box-button p{
+    color: #000000;
+    font-size: 13px;
+}
 .dot-neg {
     height: 120px;
     width: 120px;
@@ -394,6 +416,14 @@ button.purple:hover {
     background-color: #f2f2f2;
     box-shadow: 0 1px 4px rgba(0,0,0,0.1);
     margin: 8px 0;
+    height: auto;
+    flex-shrink: 1;
+    min-height: 0;
+
+    display: flex;            /* NEW: make .reminder a flexbox */
+    justify-content: center;  /* center horizontally */
+    align-items: center;      /* center vertically */
+    text-align: center;       /* center text inside */
 }
 
 .reminder p {

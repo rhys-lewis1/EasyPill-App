@@ -6,12 +6,12 @@
 <div class="main-content">
     <div class="overview">
 
-        <div class="info-box">
+        <div class="info-box-button">
             <h1>Status</h1>
             {% if device_present %}
-                <button id="status" type="submit" class="dot-neg" ></button>
-            {% else %}
                 <button id="status" type="submit" class="dot-pos" ></button>
+            {% else %}
+                <button id="status" type="submit" class="dot-neg" ></button>
             {% endif %}
         </div>
 
@@ -41,10 +41,14 @@
         <div class="info-box">
             <h1>Temperature and humidity</h1>
             {% if device_present %}
-                <p>Device not connected</p>
+            <div class="reminder">
+                <p>Temperature:{{temperature}}C</p>
+            </div>
+            <div class="reminder">
+                <p>humidity:{{humidity}}</p>
+            </div>
             {% else %}
-                <p>Temperature:26C</p>
-                <p>humidity:81.0</p>
+                <p>Device not connected</p>
             {% endif %}
 
         </div>
