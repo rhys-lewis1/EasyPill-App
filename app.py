@@ -126,9 +126,14 @@ def login():
 def overview():
     user_id = session.get('user_id')
     schedules = MedicationSchedule.query.filter_by(user_id=user_id).all()
+    device_present=user_has_device(user_id=user_id)
     device=Device.query.filter_by(user_id=user_id).all()
-    temperature=device[0].temperature
-    humidity=device[0].humidity
+    if device_present == True:
+        temperature=device[0].temperature
+        humidity=device[0].humidity
+    else:
+        temperature=None
+        humidity=None
     upcoming_doses = []
 
     now = datetime.now()
