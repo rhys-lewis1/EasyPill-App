@@ -125,7 +125,9 @@ def login():
 @login_required
 def overview():
     user_id = session.get('user_id')
+
     schedules = MedicationSchedule.query.filter_by(user_id=user_id).all()
+
     device_present=user_has_device(user_id=user_id)
     device=Device.query.filter_by(user_id=user_id).all()
     if device_present == True:
@@ -134,10 +136,10 @@ def overview():
     else:
         temperature=None
         humidity=None
+    
     upcoming_doses = []
 
     now = datetime.now()
-    end_time = now + timedelta(days=7)  # look ahead 7 days max
 
     for schedule in schedules:
         for dose in schedule.doses:

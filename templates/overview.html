@@ -39,18 +39,27 @@
         </div>
 
         <div class="info-box">
-            <h1>Temperature and humidity</h1>
+            <h1>Temperature and Humidity</h1>
             {% if device_present %}
-            <div class="reminder">
-                <p>Temperature:{{temperature}}C</p>
-            </div>
-            <div class="reminder">
-                <p>humidity:{{humidity}}</p>
-            </div>
+                <div class="reminder">
+                    <p>Temperature: {{ temperature }}°C</p>
+                    {% if temperature > 30 %}
+                        <p style="color: red;">Temperature too high!</p>
+                    {% elif temperature > 25 %}
+                        <p style="color: orange;">Temperature elevated</p>
+                    {% endif %}
+                </div>
+                <div class="reminder">
+                    <p>Humidity: {{ humidity }}%</p>
+                    {% if humidity > 60 %}
+                        <p style="color: red;">Humidity too high!</p>
+                    {% elif humidity > 50 %}
+                        <p style="color: orange;">Humidity elevated</p>
+                    {% endif %}
+                </div>
             {% else %}
                 <p>Device not connected</p>
             {% endif %}
-
         </div>
 
         <div class="alert-box1">
