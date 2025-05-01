@@ -22,10 +22,23 @@ def send_time():
     ser.write((line + "\n").encode())
     print("sent to arduino:", line)
 
+def send_schedule():
+    """Fetch today’s schedule from Flask and send it to the Arduino."""
+    try:
+        r = requests.get("http://127.0.0.1:5001/todays-schedule", timeout=5)
+        times = r.json()  # e.g. [ {"h":8,"m":0}, {"h":12,"m":30} ]
+        payload = { "schedule": times }
+        line = json.dumps(payload)
+        ser.write((line + "\n").encode())
+        print("sent to arduino (schedule):", line)
+    except Exception as e:
+        print("! failed to fetch/send schedule:", e)
+
 # 1) Give the Arduino a moment to reset & open its serial
 time.sleep(2)
 # 2) Initial sync
 send_time()
+send_schedule()
 last_sync = time.time()
 
 while True:
