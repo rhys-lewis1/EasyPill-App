@@ -385,23 +385,25 @@ def post_alert(data):
     try:
         data = request.get_json()
 
+        id = data.get('id')
         device_id = data.get('device_id')
         severity = data.get('severity')
         message = data.get('message')
         status = data.get('status')
-        time = data.get('time')
+        event_time = data.get('time')
         dose_id = data.get('dose_id')
 
         # Check for required fields
-        if not all([device_id, severity, message, status, time, dose_id]):
+        if not all([id, device_id, severity, message, status, event_time, dose_id]):
             return jsonify({'status': 'error', 'message': 'Missing required parameters'}), 400
 
         alert = Alert(
+            id=id,
             device_id=device_id,
             severity=severity,
             message=message,
             status=status,
-            event_time=datetime.strptime(event_time, '%Y-%m-%d %H:%M:%S') if event_time else datetime.utcnow(),
+            event_time=datetime.strptime(event_time, '%Y-%m-%d %H:%M:%S')
             dose_id=dose_id
         )
 
