@@ -2,7 +2,7 @@ from flask import jsonify, Flask, flash, render_template, request, redirect, ses
 from flask_sqlalchemy import SQLAlchemy
 from datetime import date, timedelta, datetime
 from functools import wraps
-from sqlalchemy import case
+from sqlalchemy import case, or_
 from werkzeug.security import generate_password_hash, check_password_hash
 from models import db, User, Medication, MedicationDispense, MedicationSchedule, Dose, Alert, Device
 
@@ -60,6 +60,32 @@ def delete_schedule(schedule_id):
 #used to verify whether or not a user has linked their acount with a device
 def user_has_device(user_id: int) -> bool:
     return db.session.query(Device).filter(Device.user_id == user_id).first() is not None
+
+
+def push_alert_if_needed(device_id, severity, message, dose_id=None):
+    one_hour_ago = datetime.now() - timedelta(hours=1)
+
+    # Check for unread alert OR recent alert with same message and device_id
+    existing_alert = Alert.query.filter(
+        Alert.device_id == device_id,
+        Alert.message == message,
+        or_(
+            Alert.status == 'unread',
+            Alert.time >= one_hour_ago
+        )
+    ).first()
+
+    if not existing_alert:
+        new_alert = Alert(
+            device_id=device_id,
+            severity=severity,
+            message=message,
+            time=datetime.now(),
+            status='unread',
+            dose_id=dose_id
+        )
+        db.session.add(new_alert)
+        db.session.commit()
 
 #--------------- FUNCTIONALITY ---------------
 
@@ -171,6 +197,14 @@ def overview():
     if device_present == True:
         temperature=device[0].temperature
         humidity=device[0].humidity
+        if temperature > 30:
+            push_alert_if_needed(device[0].id, "high", "Device temperature is too high!")
+        elif temperature > 25:
+            push_alert_if_needed(device[0].id, "medium", "Device temperature is above normal.")
+        if humidity > 60:
+            push_alert_if_needed(device[0].id, "high", "Device humidity is too high!")
+        elif humidity > 50:
+            push_alert_if_needed(device[0].id, "medium", "Device humidity is above normal.")
     else:
         temperature=None
         humidity=None
