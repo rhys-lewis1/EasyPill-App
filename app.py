@@ -487,7 +487,7 @@ def logout():
 @app.route('/video')
 @login_required
 def video():
-    return redirect('video.html')
+    return render_template('video.html')
 
 
 
