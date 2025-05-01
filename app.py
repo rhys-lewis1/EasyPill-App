@@ -405,7 +405,7 @@ def post_alert(data):
             severity=severity,
             message=message,
             status=status,
-            event_time=datetime.strptime(event_time, '%Y-%m-%d %H:%M:%S')
+            event_time=datetime.strptime(event_time, '%Y-%m-%d %H:%M:%S'),
             dose_id=dose_id
         )
 
