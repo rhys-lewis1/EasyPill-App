@@ -426,30 +426,32 @@ def post_alert(data):
     try:
         data = request.get_json()
 
-        id = data.get('id')
         device_id = data.get('device_id')
         severity = data.get('severity')
         message = data.get('message')
         status = data.get('status')
-        event_time = data.get('time')
+        time = data.get('time')
         dose_id = data.get('dose_id')
 
         # Check for required fields
-        if not all([id, device_id, severity, message, status, event_time, dose_id]):
+        if not all([device_id, severity, message, status, time, dose_id]):
             return jsonify({'status': 'error', 'message': 'Missing required parameters'}), 400
 
         alert = Alert(
-            id=id,
             device_id=device_id,
             severity=severity,
             message=message,
             status=status,
+<<<<<<< Updated upstream
             event_time=datetime.strptime(event_time, '%Y-%m-%d %H:%M:%S'),
+=======
+            time=db.func.now(),
+>>>>>>> Stashed changes
             dose_id=dose_id
         )
 
         db.session.add(alert)
-        db.session.flush()
+        
         db.session.commit()
 
         return jsonify({'status': 'success', 'message': 'Alert saved to database'}), 200
@@ -506,6 +508,10 @@ def handle_device_data():
         # === Check if it's general device status data ===
         elif 'status' in data and 'temperature' in data and 'humidity' in data:
             return update_device_status(data)
+        
+        # === Check if it's alert data ===
+        elif 'severity' in data:
+            return post_alert(data)
 
         else:
             return jsonify({'status': 'error', 'message': 'Unknown data format'}), 400
