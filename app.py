@@ -71,6 +71,44 @@ def login_required(f):
         return f(*args, **kwargs)
     return decorated_function
 
+def getTodaysSchedule():
+    user_id = session.get('user_id')
+    schedules = MedicationSchedule.query.filter_by(user_id=user_id).all()
+    
+    today = date.today()
+    weekday = today.weekday() 
+    today_schedule = []
+
+    for schedule in schedules:
+        for dose in schedule.doses:
+            # Daily: every day
+            if schedule.repeat_type == "daily":
+                today_schedule.append(dose)
+
+            # Specific days
+            elif schedule.repeat_type == "specific_days":
+                if schedule.specific_days:
+                    selected_days = schedule.specific_days.split(",")
+                    day_map = {'mon': 0, 'tue': 1, 'wed': 2, 'thu': 3, 'fri': 4, 'sat': 5, 'sun': 6}
+                    for d in selected_days:
+                        if day_map.get(d.strip().lower()) == weekday:
+                            today_schedule.append(dose)
+                            break
+
+            # X Days from start date
+            elif schedule.repeat_type == "x_days" and schedule.x_interval_datetime and schedule.x_interval:
+                start_date = schedule.x_interval_datetime.date()
+                delta = (today - start_date).days
+                if delta >= 0 and delta % schedule.x_interval == 0:
+                    today_schedule.append(dose)
+
+    # Sort by dose time
+    today_schedule.sort(key=lambda d: d.time)
+
+    # Convert to format
+    result = [{"h": d.time.hour, "m": d.time.minute} for d in today_schedule]
+    return result
+
 #--------------- ROUTING ---------------
 
 @app.route('/')
@@ -225,8 +263,6 @@ def confirm_fill():
     flash('✅ Device filling confirmed for today!', 'success')
     return redirect(url_for('fill_device'))
 
-
-
 @app.route('/schedule')
 @app.route('/schedule/<int:week_num>')
 @login_required
@@ -276,7 +312,6 @@ def schedule(week_num=0):
         week_num=week_num,
         week_dates=week_dates
     )
-
 
 @app.route('/alerts')
 def alerts():
@@ -354,6 +389,10 @@ def medication_add():
         return redirect(url_for('medication'))
 
     return render_template('medication-form.html')
+
+@app.route('/todays-schedule', methods=['GET'])
+def get_todays_schedule():
+    return jsonify(getTodaysSchedule())
 
 def mark_dispensed(data):
     try:
@@ -450,6 +489,7 @@ def update_device_status(data):
         return jsonify({'status': 'success', 'message': 'Device table updated successfully'}), 200
     except Exception as e:
         return jsonify({'status': 'error', 'message': str(e)}), 500
+
 
 @app.route('/api/device-data', methods=['POST'])
 def handle_device_data():
