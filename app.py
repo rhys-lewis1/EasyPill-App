@@ -442,11 +442,7 @@ def post_alert(data):
             severity=severity,
             message=message,
             status=status,
-<<<<<<< Updated upstream
-            event_time=datetime.strptime(event_time, '%Y-%m-%d %H:%M:%S'),
-=======
             time=db.func.now(),
->>>>>>> Stashed changes
             dose_id=dose_id
         )
 
