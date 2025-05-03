@@ -121,6 +121,7 @@ a:hover {
     padding: 15px;
     margin-bottom: 10px;
     display: flex;
+    text-decoration: none;
     justify-content: space-between;
     align-items: center;
     box-sizing: border-box;
@@ -240,6 +241,11 @@ a:hover {
     align-items: center;
 }
 
+.day-column.today {
+    background-color: #6f6785; 
+    border-radius: 8px;
+}
+
 .day-header {
     font-weight: bold;
     margin-bottom: 10px;
@@ -302,11 +308,56 @@ button.purple:hover {
     background-color: #5739a0;
 }
 
+/* Standard Red button */
+button.red {
+    margin-top: 20px;
+    width: 100%;
+    padding: 12px;
+    background-color: #ff0000;
+    color: #ffffff;
+    font-size: 16px;
+    font-weight: bold;
+    border: none;
+    border-radius: 8px;
+    cursor: pointer;
+    transition: 0.2s;
+}
+  
+button.red:hover {
+    background-color: #ff0000;
+}
+
+/* Standard Red button */
+button.grey {
+    margin-top: 20px;
+    width: 100%;
+    padding: 12px;
+    background-color: #494949;
+    color: #ffffff;
+    font-size: 16px;
+    font-weight: bold;
+    border: none;
+    border-radius: 8px;
+    cursor: pointer;
+    transition: 0.2s;
+}
+  
+button.red:hover {
+    background-color: #494949;
+}
+
 /* Standard Error */
 .error {
     color: #ff0000;
     font-weight: bold;
     margin-top: 10px;
+}
+
+.controls {
+    display: flex;
+    gap: 10px; 
+    margin-top: 20px;
+    justify-content: flex-end;
 }
   
 /*Overview Page*/

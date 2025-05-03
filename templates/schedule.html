@@ -9,7 +9,8 @@
     <!-- Schedule Grid -->
     <div class="schedule-grid">
         {% for i in range(7) %}
-            <div class="day-column">
+            {% set is_today = week_dates[i] == current_date %}
+            <div class="day-column {% if is_today %}today{% endif %}">
                 <div class="day-header">
                     <strong>{{ week_dates[i].strftime('%A') }}</strong><br>
                     <span>{{ week_dates[i].strftime('%d %b') }}</span>

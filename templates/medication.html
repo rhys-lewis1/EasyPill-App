@@ -8,7 +8,7 @@
 
     <div class="medication-list">
         {% for schedule in schedules %}
-            <div class="medication-card">
+            <a class="medication-card" href="{{ url_for('medication_edit', schedule_id=schedule.id) }}">
                 <h2>{{ schedule.medication.name }}</h2>
                 <p>
                     {% for dose in schedule.doses %}
@@ -23,8 +23,9 @@
                     {% elif schedule.repeat_type == 'specific_days' %}
                         {{ schedule.specific_days.replace(",", ", ") }}
                     {% endif %}
+
                 </div>
-            </div>
+            </a>
         {% endfor %}
     </div>
 
