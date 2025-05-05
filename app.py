@@ -317,6 +317,16 @@ def fill_device():
 @login_required
 def confirm_fill():
     user_id = session.get('user_id')
+    device = Device.query.filter_by(user_id=user_id).first()
+
+    print(device)
+    if device:
+        device.filled = True
+        db.session.commit()
+        flash('Device marked as filled for today.')
+    else:
+        flash('No device found for your account.')
+
     # You can store a confirmation status in the database if needed
     flash('✅ Device filling confirmed for today!', 'success')
     return redirect(url_for('fill_device'))
