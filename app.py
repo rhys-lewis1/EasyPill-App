@@ -285,13 +285,12 @@ def fill_device():
     weekday = today.weekday()  # 0=Monday
     device = Device.query.filter_by(user_id=user_id).first()
 
-    today = datetime.now()
-
+    
+    today = date.today()
     if device.time_filled != today:
         device.filled = False
         db.session.commit()
 
-    
 
     today_doses = []
 
@@ -328,7 +327,7 @@ def confirm_fill():
     user_id = session.get('user_id')
     device = Device.query.filter_by(user_id=user_id).first()
 
-    today = date.now()
+    today = date.today()
 
     if device:
         device.filled = True

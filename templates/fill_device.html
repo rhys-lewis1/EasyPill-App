@@ -14,7 +14,7 @@
         <div class="fill-device">
             {% for schedule, dose in today_doses %}
                 <div class="fill-device-with">
-                    {{ dose.time.strftime('%H:%M') }} | {{ schedule.medication.name }} | ({{ dose.amount }})
+                    {{ dose.time.strftime('%H:%M') }} | {{ schedule.medication.name }} | ({{ dose.amount }}) 
                 </div>
             {% endfor %}
             </div>
