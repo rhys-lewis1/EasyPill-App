@@ -393,9 +393,15 @@ def schedule(week_num=0):
 @app.route('/alerts')
 @login_required
 def alerts():
-    unread_alerts = Alert.query.filter_by(status='unread').order_by(Alert.time.desc()).all()
-    read_alerts = Alert.query.filter_by(status='read').order_by(Alert.time.desc()).all()
-    alerts = Alert.query.all()
+    user = User.query.get(session['user_id'])
+    device = user.device
+
+    if not device:
+        return render_template('alerts.html', unread_alerts=[], read_alerts=[])
+
+    # Use relationship and list comprehension to separate by status
+    unread_alerts = [alert for alert in device.alert if alert.status == 'unread']
+    read_alerts = [alert for alert in device.alert if alert.status == 'read']
 
     return render_template('alerts.html', unread_alerts=unread_alerts, read_alerts=read_alerts, alerts=alerts)
 

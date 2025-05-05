@@ -5,7 +5,7 @@
 {% block content %}
 <div class="main-content">
     
-    {% if alerts %}
+    {% if unread_alerts or read_alerts %}
     <div class="alertz-columns">
         <div class="alerts-container">
             <h1>Unread alerts</h1>
