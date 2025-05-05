@@ -39,5 +39,8 @@ function enforceMinMax(el) {
 
 window.onload = function () {
     toggleFrequencyFields();
-    generateDoseFields();
+    const isEditing = document.form.dataset.editing === "true";
+    if (!isEditing) {
+        generateDoseFields(); 
+    }
 }

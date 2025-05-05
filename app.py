@@ -51,10 +51,9 @@ def add_dose(schedule_id, time, amount):
     db.session.add(dose)
     db.session.commit()
 
-# Cascades should delete doses as well
+#Cascades should delete doses as well
 def delete_schedule(schedule_id):
-    schedule = MedicationSchedule.query.get_or_404(schedule_id)
-    db.session.delete(schedule)
+    MedicationSchedule.query.filter_by(id=schedule_id).delete()
     db.session.commit()
 
 #used to verify whether or not a user has linked their acount with a device
@@ -367,10 +366,12 @@ def schedule(week_num=0):
         'schedule.html',
         days=days,
         week_num=week_num,
-        week_dates=week_dates
+        week_dates=week_dates,
+        current_date=date.today()
     )
 
 @app.route('/alerts')
+@login_required
 def alerts():
     unread_alerts = Alert.query.filter_by(status='unread').order_by(Alert.time.desc()).all()
     read_alerts = Alert.query.filter_by(status='read').order_by(Alert.time.desc()).all()
@@ -446,6 +447,71 @@ def medication_add():
         return redirect(url_for('medication'))
 
     return render_template('medication-form.html')
+
+@app.route('/medication/<int:schedule_id>', methods=['GET', 'POST'])
+@login_required
+def medication_edit(schedule_id):
+
+    # Check if it belongs to the current user via schedules
+    user_id = session.get('user_id')
+    schedule = MedicationSchedule.query.filter_by(id=schedule_id, user_id=user_id).first()
+    if not schedule:
+        return "Unauthorized"
+    
+    medication = Medication.query.get_or_404(schedule.medication_id)
+    doses = Dose.query.filter_by(schedule_id=schedule_id).order_by(Dose.time).all()
+    
+    if request.method == 'POST':
+        medication.name = request.form.get('medication_name')
+        frequency = request.form.get('frequency')
+        specific_days = request.form.getlist('days')
+        x_days_interval = request.form.get('x_days_interval') or None
+        doses_per_day = int(request.form.get('doses_per_day'))
+
+        dose_times = []
+        new_doses = []
+
+        for i in range(doses_per_day):
+            time = request.form.get(f'time_{i}')
+            dose = request.form.get(f'dose_{i}')
+            if time and dose:
+                if time in dose_times:
+                    return render_template('medication-form.html', error="Each dose must have a unique time.", medication=medication, schedule=schedule, doses=doses, editing=True)
+                dose_times.append(time)
+                new_doses.append({'time': time, 'dose': int(dose)})
+
+        if frequency == 'specific_days' and not specific_days:
+            return render_template('medication-form.html', error="Please select at least one day.", medication=medication, schedule=schedule, doses=doses, editing=True)
+
+        # Update medication and schedule
+        schedule.repeat_type = frequency
+        schedule.x_interval = int(x_days_interval) if frequency == 'x_days' else None
+        schedule.specific_days = ",".join(specific_days) if frequency == 'specific_days' else None
+
+        # Clear and recreate doses
+        Dose.query.filter_by(schedule_id=schedule.id).delete()
+        for d in new_doses:
+            add_dose(schedule.id, d['time'], d['dose'])
+
+        db.session.commit()
+        return redirect(url_for('medication'))
+    
+    return render_template('medication-form.html', medication=medication, schedule=schedule, doses=doses, editing=True)
+
+
+@app.route('/medication/remove/<int:schedule_id>', methods=['GET', 'POST'])
+@login_required
+def medication_remove(schedule_id):
+
+    # Check if it belongs to the current user via schedules
+    user_id = session.get('user_id')
+    user_schedule = MedicationSchedule.query.filter_by(id=schedule_id, user_id=user_id).first()
+    if not user_schedule:
+        return "Unauthorized"
+    
+    delete_schedule(schedule_id)
+
+    return redirect(url_for('medication'))
 
 @app.route('/todays-schedule', methods=['GET'])
 def get_todays_schedule():

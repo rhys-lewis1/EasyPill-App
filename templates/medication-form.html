@@ -4,65 +4,76 @@
 
 {% block content %}
 
-    <form class="medication-form" action="{{ url_for('medication_add') }}" method="POST">
-        <h2>Add New Medication</h2>
+    <form class="medication-form" action="{{ url_for('medication_edit', schedule_id=schedule.id) if editing else url_for('medication_add') }}" data-editing="{{ 'true' if editing else 'false' }}" method="POST">
+        <h2>{{ 'Edit Medication' if editing else 'Add New Medication' }}</h2>
 
         <!-- Medication Name -->
         <label for="medication_name">Medication Name</label>
-        <input type="text" id="medication_name" name="medication_name" placeholder="e.g. Paracetamol" required>
+        <input type="text" id="medication_name" name="medication_name" value="{{ medication.name if editing else '' }}" required>
 
         <!-- Frequency -->
         <label>Frequency</label>
         <div class="option-group">
+            {% set selected = schedule.repeat_type if editing else 'daily' %}
             <label class="option-btn">
-                <input type="radio" name="frequency" value="daily" onclick="toggleFrequencyFields()" checked required> Every Day
+                <input type="radio" name="frequency" value="daily" onclick="toggleFrequencyFields()" {% if selected == 'daily' %}checked{% endif %}> Every Day
             </label>
             <label class="option-btn">
-                <input type="radio" name="frequency" value="specific_days" onclick="toggleFrequencyFields()"> Specific Days
+                <input type="radio" name="frequency" value="specific_days" onclick="toggleFrequencyFields()" {% if selected == 'specific_days' %}checked{% endif %}> Specific Days
             </label>
             <label class="option-btn">
-                <input type="radio" name="frequency" value="x_days" onclick="toggleFrequencyFields()"> Every X Days
+                <input type="radio" name="frequency" value="x_days" onclick="toggleFrequencyFields()" {% if selected == 'x_days' %}checked{% endif %}> Every X Days
             </label>
         </div>
 
         <!-- Specific Days -->
-        <div id="specific-days" style="display: none; margin-top: 10px;">
+        <div id="specific-days" style="display: none;">
+            {% set days_selected = schedule.specific_days.split(',') if editing and schedule.specific_days else [] %}
             {% for day in ['mon','tue','wed','thu','fri','sat','sun'] %}
                 <label class="option-btn">
-                    <input type="checkbox" name="days" value="{{ day }}" > {{ day.capitalize() }}
+                    <input type="checkbox" name="days" value="{{ day }}" {% if day in days_selected %}checked{% endif %}> {{ day.capitalize() }}
                 </label>
             {% endfor %}
         </div>
 
         <!-- Every X Days -->
-        <div id="x-days" style="display: none; margin-top: 10px;">
+        <div id="x-days" style="display: none;">
             <label>Every how many days?</label>
-            <input type="number" name="x_days_interval" min="1" max="365" value="1" onkeyup=enforceMinMax(this) required>
+            <input type="number" name="x_days_interval" min="1" max="365"
+                value="{{ schedule.x_interval if editing and schedule.x_interval else 1 }}">
         </div>
 
         <!-- Times Per Day -->
-        <div style="margin-top: 20px;">
-            <label>How many times a day?</label>
-            <input type="number" id="doses_per_day" name="doses_per_day" min="1" max="24" value="1" onkeyup=enforceMinMax(this) onchange="generateDoseFields()" required>
-        </div>
+        <label>How many times a day?</label>
+        <input type="number" id="doses_per_day" name="doses_per_day"
+            value="{{ doses|length if editing else 1 }}" min="1" max="24"
+            onchange="generateDoseFields()" onkeyup="enforceMinMax(this)" required>
 
-        <!-- Time + Dosage fields (generated via JS) -->
+        <!-- Dose fields -->
         <label>Doses</label>
-        <div id="dose-fields" style="margin-top: 10px;">
-            <h3>1</h3>
-            <label>Time:</label>
-            <input type="time" name="time_0" required>
-            <label>Dosage:</label>
-            <input type="number" name="dose_0" min="1" max="10" value="1" onkeyup=enforceMinMax(this) required>
+        <div id="dose-fields">
+            {% for i in range(doses|length if editing else 1) %}
+                <div class="dose-row">
+                    <div class="dose-row-number">{{ i + 1 }}.</div>
+                    <input type="time" name="time_{{ i }}" value="{{ doses[i].time.strftime('%H:%M') if editing else '' }}" required>
+                    <input type="number" name="dose_{{ i }}" value="{{ doses[i].amount if editing else 1 }}" min="1" max="10" required>
+                </div>
+            {% endfor %}
         </div>
 
-        <button type="submit" class="purple">Submit Medication</button>
+        <div class="controls">
+            <a href="{{ url_for('medication') }}"><button type="button" class="grey">Cancel</button></a>
+            <button class="purple" type="submit">Save Medication</button>
+            {% if editing %}
+            <a href="{{ url_for('medication_remove', schedule_id=schedule.id) }}"><button type="button" class="red">Remove</button></a>
+            {% endif %}
+        </div>
 
         {% if error %}
             <p class="error">{{ error }}</p>
         {% endif %}
-        
     </form>
+
 
     <script src="{{ url_for('static', filename='js/medication-form.js') }}"></script>
 
