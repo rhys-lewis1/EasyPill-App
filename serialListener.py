@@ -26,12 +26,36 @@ def send_schedule():
     """Fetch today’s schedule from Flask and send it to the Arduino."""
     try:
         r = requests.get("http://127.0.0.1:5001/todays-schedule", timeout=5)
-        times = r.json()  # e.g. [ {"h":8,"m":0}, {"h":12,"m":30} ]
-        payload = { "schedule": times }
+        r = requests.get(
+            "http://127.0.0.1:5001/todays-schedule",
+            params={"user_id":6},
+            timeout=5
+        )
+        print("Schedule respnse: ", r.text)
+        # 1) Make sure it returned OK
+        if r.status_code != 200:
+            print(f"! schedule request failed: HTTP {r.status_code}")
+            return
+
+        text = r.text.strip()
+        # 2) Make sure it's not empty
+        if not text:
+            print("! schedule response empty")
+            return
+
+        # 3) Try parsing JSON, but guard against bad payloads
+        try:
+            times = r.json()
+        except json.JSONDecodeError:
+            print("! schedule JSON decode error:", text)
+            return
+
+        payload = {"schedule": times}
         line = json.dumps(payload)
         ser.write((line + "\n").encode())
         print("sent to arduino (schedule):", line)
-    except Exception as e:
+
+    except requests.RequestException as e:
         print("! failed to fetch/send schedule:", e)
 
 # 1) Give the Arduino a moment to reset & open its serial

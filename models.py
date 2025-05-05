@@ -77,6 +77,7 @@ class Device(db.Model):
     status = db.Column(db.Enum('on', 'off', name="device_status"), default='off', nullable=False)
     temperature = db.Column(db.Float, nullable=False)
     humidity = db.Column(db.Float, nullable=False)
+    locked = db.Column(db.Boolean, nullable=False, default=False)
 
     alert = db.relationship('Alert', backref='device', lazy=True)
 

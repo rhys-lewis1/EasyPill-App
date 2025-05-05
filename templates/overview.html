@@ -89,14 +89,50 @@
                 {% endif %}
             </div>
         </div>
+        <div class="info-box-button">
+            <h1>Locked-Status</h1>
+            {% if device_present %}
+                <button id="lockButton" 
+                        class="{{ 'locked' if locked else 'unlocked' }}" 
+                        onclick="toggleLock()">
+                    {{ 'Unlock Device' if locked else 'Lock Device' }}
+                </button>
+            {% else %}
+                <p>Device not detected</p>
+            {% endif %}
+        </div>
     </div>
 </div>
 
 
 <script>
-    function flipStyle() {
-       var element = document.getElementById("status");
-       element.classList.toggle("dot-pos");
+    function toggleLock() {
+        const button = document.getElementById('lockButton');
+        const isLocked = button.classList.contains('locked');
+
+        // Send AJAX request to update the locked value
+        fetch('/toggle-lock', {
+            method: 'POST',
+            headers: {
+                'Content-Type': 'application/json'
+            },
+            body: JSON.stringify({ locked: !isLocked })
+        })
+        .then(response => response.json())
+        .then(data => {
+            if (data.status === 'success') {
+                // Update button text and style
+                button.classList.toggle('locked', !isLocked);
+                button.classList.toggle('unlocked', isLocked);
+                button.textContent = isLocked ? 'Lock Device' : 'Unlock Device';
+            } else {
+                alert('Failed to update lock status: ' + data.message);
+            }
+        })
+        .catch(error => {
+            console.error('Error:', error);
+            alert('An error occurred while updating lock status.');
+        });
     }
 
     function hideElement(){

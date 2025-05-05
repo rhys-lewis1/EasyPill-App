@@ -195,6 +195,8 @@ def overview():
     if device_present == True:
         temperature=device[0].temperature
         humidity=device[0].humidity
+        print(device[0].__dict__)
+        locked=device[0].locked
         if temperature > 30:
             push_alert_if_needed(device[0].id, "high", "Device temperature is too high!")
         elif temperature > 25:
@@ -206,6 +208,7 @@ def overview():
     else:
         temperature=None
         humidity=None
+        locked=None
     
     upcoming_doses = []
 
@@ -247,8 +250,28 @@ def overview():
         alerts=alerts,
         device_present=device_present,
         humidity=humidity,
-        temperature=temperature
+        temperature=temperature,
+        locked=locked
     )
+
+@app.route('/toggle-lock', methods=['POST'])
+@login_required
+def toggle_lock():
+    try:
+        user_id = session.get('user_id')
+        device = Device.query.filter_by(user_id=user_id).first()
+
+        if not device:
+            return jsonify({'status': 'error', 'message': 'Device not found'}), 404
+
+        # Toggle the locked value
+        data = request.get_json()
+        device.locked = data.get('locked', not device.locked)
+        db.session.commit()
+
+        return jsonify({'status': 'success', 'locked': device.locked}), 200
+    except Exception as e:
+        return jsonify({'status': 'error', 'message': str(e)}), 500
 
 @app.route('/fill-device')
 @login_required
