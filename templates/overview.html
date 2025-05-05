@@ -103,7 +103,7 @@
         </div>
         <div class="info-box-button">
             <h1>Filled</h1>
-            {% if filled %}
+            {% if device_present %}
                 <button id="lockButton" class="{{ 'unlocked' if filled else 'locked' }}" >
             {% else %}
                 <p>Device not detected</p>

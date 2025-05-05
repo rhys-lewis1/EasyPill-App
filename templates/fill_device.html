@@ -7,26 +7,35 @@
 
 
 <div class="main-content">
+    {% if empty == False %}
 
-    <h1 id="title-fill-device">Medications to Dispense Today</h1>
+        {% if device.filled == 0 %}
+        <h1 id="title-fill-device">Medications to Dispense Today</h1>
 
-    {% if today_doses %}
-        <div class="fill-device">
-            {% for schedule, dose in today_doses %}
-                <div class="fill-device-with">
-                    {{ dose.time.strftime('%H:%M') }} | {{ schedule.medication.name }} | ({{ dose.amount }}) 
+        {% if today_doses %}
+            <div class="fill-device">
+                {% for schedule, dose in today_doses %}
+                    <div class="fill-device-with">
+                        {{ dose.time.strftime('%H:%M') }} | {{ schedule.medication.name }} | ({{ dose.amount }}) 
+                    </div>
+                {% endfor %}
                 </div>
-            {% endfor %}
-            </div>
-    {% else %}
-        <p>No medications need to be dispensed today.</p>
-    {% endif %}
-    
-    {% if device.filled == 0 %}
+        {% else %}
+            <p>No medications need to be dispensed today.</p>
+        {% endif %}
+        
+        
         <form method="POST" action="{{ url_for('confirm_fill') }}">
             <button type="submit" class="confirm-btn">✅ I have filled the device</button>
         </form>
+        {% else %}
+        <h1 id="title-fill-device">Device is filled!</h1>
+        {% endif %}
+    {% else %}
+    <h1 id="title-fill-device">No schedule for today</h1>
     {% endif %}
+
+    
     
     {% with messages = get_flashed_messages(with_categories=true) %}
     {% if messages %}
