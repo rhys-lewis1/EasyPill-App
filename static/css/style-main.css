@@ -242,7 +242,8 @@ a:hover {
 }
 
 .day-column.today {
-    background-color: #9b7fea; 
+    background-color: #6c4ab6; 
+    color: #9b7fea;
     border-radius: 8px;
 }
 
@@ -250,6 +251,12 @@ a:hover {
     font-weight: bold;
     margin-bottom: 10px;
     color: #333;
+}
+
+.day-header.today {
+    font-weight: bold;
+    margin-bottom: 10px;
+    color: #ffffff;
 }
 
 .dose-bubble {
