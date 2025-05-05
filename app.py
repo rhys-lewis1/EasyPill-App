@@ -319,9 +319,11 @@ def confirm_fill():
     user_id = session.get('user_id')
     device = Device.query.filter_by(user_id=user_id).first()
 
-    print(device)
+    now = datetime.now()
+    current_time = now.time()
     if device:
         device.filled = True
+        device.time_filled = current_time
         db.session.commit()
         flash('Device marked as filled for today.')
     else:
