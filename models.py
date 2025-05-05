@@ -73,8 +73,8 @@ class Dose(db.Model):
 
 class Device(db.Model):
     id = db.Column(db.Integer, primary_key=True)
-    user_id = db.Column(db.Integer, db.ForeignKey('user.id'), unique=True, nullable=False)
-    status = db.Column(db.Enum('on', 'off', name="device_status"), nullable=False)
+    user_id = db.Column(db.Integer, db.ForeignKey('user.id'), unique=True, nullable=True)
+    status = db.Column(db.Enum('on', 'off', name="device_status"), default='off', nullable=False)
     temperature = db.Column(db.Float, nullable=False)
     humidity = db.Column(db.Float, nullable=False)
 

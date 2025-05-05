@@ -3,5 +3,21 @@
 {% block title %}Settings{% endblock %}
 
 {% block content %}
+<div class="settings-container">
+    <h2>Device Settings</h2>
 
+    <form method="POST" action="{{ url_for('settings') }}" class="settings-form">
+        <label for="device_id">Device ID</label>
+        <input type="number" id="device_id" name="device_id" placeholder="Enter your device ID"
+               value="{{ device.id if device else '' }}" required>
+
+        <button type="submit" class="purple">Save Device</button>
+
+        {% if message %}
+            <p class="success">{{ message }}</p>
+        {% elif error %}
+            <p class="error">{{ error }}</p>
+        {% endif %}
+    </form>
+</div>
 {% endblock %}

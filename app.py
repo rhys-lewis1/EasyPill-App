@@ -96,8 +96,7 @@ def login_required(f):
         return f(*args, **kwargs)
     return decorated_function
 
-def getTodaysSchedule():
-    user_id = session.get('user_id')
+def getTodaysSchedule(user_id):
     schedules = MedicationSchedule.query.filter_by(user_id=user_id).all()
     
     today = date.today()
@@ -490,9 +489,43 @@ def medication_remove(schedule_id):
 
     return redirect(url_for('medication'))
 
+@app.route('/settings', methods=['GET', 'POST'])
+@login_required
+def settings():
+    user_id = session.get('user_id')
+    user = User.query.get(user_id)
+    new_device_id = request.form.get('device_id')
+
+    if not new_device_id:
+        return render_template('settings.html', error="Device ID is required.", device=user.device)
+
+    # Check if the device exists
+    device = Device.query.get(new_device_id)
+    if not device:
+        return render_template('settings.html', error="Device not found.", device=user.device)
+
+    # If device is already linked to another user
+    if device.user_id and device.user_id != user.id:
+        return render_template('settings.html', error="This device is already linked to another user.", device=user.device)
+
+    # Unlink current device BEFORE assigning new one
+    if user.device.id and user.device.id != int(new_device_id):
+        current_device = Device.query.get(user.device.id)
+        if current_device:
+            current_device.user_id = None
+            db.session.commit()
+
+    # Link user to the new device
+    device.user_id = user.id
+    user.device_id = device.id
+
+    db.session.commit()
+    return render_template('settings.html', message="Device linked successfully.", device=device)
+
 @app.route('/todays-schedule', methods=['GET'])
 def get_todays_schedule():
-    return jsonify(getTodaysSchedule())
+    user_id = session.get('user_id')
+    return jsonify(getTodaysSchedule(user_id))
 
 def mark_dispensed(data):
     try:
@@ -614,12 +647,6 @@ def handle_device_data():
 
     except Exception as e:
         return jsonify({'status': 'error', 'message': str(e)}), 500
-
-
-@app.route('/settings')
-@login_required
-def settings():
-    return render_template('settings.html')
 
 @app.route('/logout')
 def logout():

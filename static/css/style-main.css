@@ -346,11 +346,49 @@ button.red:hover {
     background-color: #494949;
 }
 
+.settings-container {
+    max-width: 400px;
+    margin: 40px auto;
+    padding: 30px;
+    color: #000000;
+    background-color: #fff;
+    border-radius: 12px;
+}
+
+.settings-form h2 {
+    margin-bottom: 20px;
+    text-align: center;
+}
+
+.settings-form label {
+    display: block;
+    font-weight: bold;
+    margin: 15px 0 5px;
+}
+
+.settings-form input {
+    width: 100%;
+    padding: 10px;
+    font-size: 14px;
+    border: 1px solid #ccc;
+    border-radius: 6px;
+    box-sizing: border-box;
+}
+
+/* Standard Success */
+.success {
+    color: green;
+    font-weight: bold;
+    padding: 0px;
+    margin: 20px 0px 0px 0px;
+}
+
 /* Standard Error */
 .error {
     color: #ff0000;
     font-weight: bold;
-    margin-top: 10px;
+    padding: 0px;
+    margin: 20px 0px 0px 0px;
 }
 
 .controls {
