@@ -79,7 +79,7 @@ class Device(db.Model):
     humidity = db.Column(db.Float, nullable=False)
     locked = db.Column(db.Boolean, nullable=False, default=False)
     filled = db.Column(db.Boolean, nullable=False, default=False)
-    time_filled = db.Column(db.Time, nullable=False)
+    time_filled = db.Column(db.Date, default=None)
 
 
     alert = db.relationship('Alert', backref='device', lazy=True)
