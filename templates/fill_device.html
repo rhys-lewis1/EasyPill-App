@@ -21,13 +21,22 @@
     {% else %}
         <p>No medications need to be dispensed today.</p>
     {% endif %}
-
-    <form method="POST" action="{{ url_for('confirm_fill') }}">
-        <button type="submit" class="confirm-btn">✅ I have filled the device</button>
-    </form>
     
-
-
+    {% if device.filled == 0 %}
+        <form method="POST" action="{{ url_for('confirm_fill') }}">
+            <button type="submit" class="confirm-btn">✅ I have filled the device</button>
+        </form>
+    {% endif %}
+    
+    {% with messages = get_flashed_messages(with_categories=true) %}
+    {% if messages %}
+        <div class="flash-messages">
+            {% for category, message in messages %}
+                <div class="flash flash-{{ category }}">{{ message }}</div>
+            {% endfor %}
+        </div>
+    {% endif %}
+    {% endwith %}
 
 </div>
 

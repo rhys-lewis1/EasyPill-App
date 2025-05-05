@@ -283,6 +283,7 @@ def fill_device():
     schedules = MedicationSchedule.query.filter_by(user_id=user_id).all()
     today = date.today()
     weekday = today.weekday()  # 0=Monday
+    device = Device.query.filter_by(user_id=user_id).first()
 
     today_doses = []
 
@@ -311,7 +312,7 @@ def fill_device():
     # Sort by dose time (for order of dispensation)
     today_doses.sort(key=lambda entry: entry[1].time)
 
-    return render_template('fill_device.html', today_doses=today_doses)
+    return render_template('fill_device.html', today_doses=today_doses, device = device)
 
 @app.route('/confirm-fill', methods=['POST'])
 @login_required
@@ -329,8 +330,6 @@ def confirm_fill():
     else:
         flash('No device found for your account.')
 
-    # You can store a confirmation status in the database if needed
-    flash('✅ Device filling confirmed for today!', 'success')
     return redirect(url_for('fill_device'))
 
 @app.route('/schedule')

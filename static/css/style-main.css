@@ -780,6 +780,7 @@ p {
     border-radius: 8px;
     font-weight: bold;
     text-align: center;
+    color: green;
 }
 
 .flash-success {
