@@ -195,6 +195,7 @@ def overview():
     if device_present == True:
         temperature=device[0].temperature
         humidity=device[0].humidity
+        filled = device[0].filled
         print(device[0].__dict__)
         locked=device[0].locked
         if temperature > 30:
@@ -209,6 +210,7 @@ def overview():
         temperature=None
         humidity=None
         locked=None
+        filled=None
     
     upcoming_doses = []
 
@@ -251,7 +253,8 @@ def overview():
         device_present=device_present,
         humidity=humidity,
         temperature=temperature,
-        locked=locked
+        locked=locked,
+        filled = filled
     )
 
 @app.route('/toggle-lock', methods=['POST'])
@@ -519,31 +522,33 @@ def settings():
     user = User.query.get(user_id)
     new_device_id = request.form.get('device_id')
 
-    if not new_device_id:
-        return render_template('settings.html', error="Device ID is required.", device=user.device)
+    if request.method == 'POST':
+        if not new_device_id:
+            return render_template('settings.html', error="Device ID is required.", device=user.device)
 
-    # Check if the device exists
-    device = Device.query.get(new_device_id)
-    if not device:
-        return render_template('settings.html', error="Device not found.", device=user.device)
+        # Check if the device exists
+        device = Device.query.get(new_device_id)
+        if not device:
+            return render_template('settings.html', error="Device not found.", device=user.device)
 
-    # If device is already linked to another user
-    if device.user_id and device.user_id != user.id:
-        return render_template('settings.html', error="This device is already linked to another user.", device=user.device)
+        # If device is already linked to another user
+        if device.user_id and device.user_id != user.id:
+            return render_template('settings.html', error="This device is already linked to another user.", device=user.device)
 
-    # Unlink current device BEFORE assigning new one
-    if user.device.id and user.device.id != int(new_device_id):
-        current_device = Device.query.get(user.device.id)
-        if current_device:
-            current_device.user_id = None
-            db.session.commit()
+        # Unlink current device BEFORE assigning new one
+        if user.device.id and user.device.id != int(new_device_id):
+            current_device = Device.query.get(user.device.id)
+            if current_device:
+                current_device.user_id = None
+                db.session.commit()
 
-    # Link user to the new device
-    device.user_id = user.id
-    user.device_id = device.id
+        # Link user to the new device
+        device.user_id = user.id
+        user.device_id = device.id
 
-    db.session.commit()
-    return render_template('settings.html', message="Device linked successfully.", device=device)
+        db.session.commit()
+        return render_template('settings.html', message="Device linked successfully.", device=device)
+    return render_template('settings.html')
 
 @app.route('/todays-schedule', methods=['GET'])
 def get_todays_schedule():
