@@ -586,8 +586,13 @@ def settings():
 
 @app.route('/todays-schedule', methods=['GET'])
 def get_todays_schedule():
+<<<<<<< Updated upstream
     user_id = session.get('user_id')
     return jsonify(getTodaysSchedule(user_id))
+=======
+    #user_id = session.get('user_id') or 6
+    return jsonify(getTodaysSchedule())
+>>>>>>> Stashed changes
 
 def mark_dispensed(data):
     try:
@@ -683,6 +688,16 @@ def update_device_status(data):
     except Exception as e:
         return jsonify({'status': 'error', 'message': str(e)}), 500
 
+@app.route('/api/device-status', methods=['GET'])
+def get_device_status():
+    # e.g. call /api/device-status?device_id=1
+    device_id = request.args.get('device_id', type=int)
+    if device_id is None:
+        return jsonify({'status':'error','message':'device_id required'}), 400
+
+    device = Device.query.get_or_404(device_id)
+    # return the “locked” column
+    return jsonify({'locked': device.locked}), 200
 
 @app.route('/api/device-data', methods=['POST'])
 def handle_device_data():
